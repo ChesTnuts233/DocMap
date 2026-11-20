@@ -1,0 +1,932 @@
+{
+  "version": 1,
+  "screens": {
+    "workspace": {
+      "title": "编辑工作台",
+      "required": [
+        {
+          "id": "new-project",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "import-html",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "save-as",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "recent-projects",
+          "tag": "div",
+          "attributes": {
+            "data-ui-slot": "recent"
+          }
+        },
+        {
+          "id": "help-open",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "back-home",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "open-project",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "save-project",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "preview",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "export",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "project-name",
+          "tag": "input",
+          "attributes": {}
+        },
+        {
+          "id": "file-state",
+          "tag": "small",
+          "attributes": {}
+        },
+        {
+          "id": "layer-search",
+          "tag": "input",
+          "attributes": {}
+        },
+        {
+          "id": "layers",
+          "tag": "div",
+          "attributes": {
+            "data-ui-slot": "layers"
+          }
+        },
+        {
+          "id": "autosave-state",
+          "tag": "span",
+          "attributes": {}
+        },
+        {
+          "id": "design-bar",
+          "tag": "div",
+          "attributes": {}
+        },
+        {
+          "id": "design-state",
+          "tag": "span",
+          "attributes": {}
+        },
+        {
+          "id": "design-check",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "design-handoff",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "undo",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "redo",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "parent",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "connect-page",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "insert-type",
+          "tag": "select",
+          "attributes": {}
+        },
+        {
+          "id": "insert-element",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "duplicate",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "delete-element",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "move-up",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "move-down",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "code-open",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "editor",
+          "tag": "div",
+          "attributes": {
+            "data-ui-slot": "canvas"
+          }
+        },
+        {
+          "id": "selection-count",
+          "tag": "span",
+          "attributes": {}
+        },
+        {
+          "id": "settings-open",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "tab-ai",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "tab-properties",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "ai-pane",
+          "tag": "section",
+          "attributes": {}
+        },
+        {
+          "id": "model-badge",
+          "tag": "div",
+          "attributes": {}
+        },
+        {
+          "id": "scope-selection",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "scope-current",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "scope-page",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "scope-hint",
+          "tag": "div",
+          "attributes": {}
+        },
+        {
+          "id": "clear-selection",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "selected",
+          "tag": "div",
+          "attributes": {
+            "data-ui-slot": "selection"
+          }
+        },
+        {
+          "id": "prompt",
+          "tag": "textarea",
+          "attributes": {}
+        },
+        {
+          "id": "apply",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "cancel",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "status",
+          "tag": "div",
+          "attributes": {}
+        },
+        {
+          "id": "review",
+          "tag": "section",
+          "attributes": {}
+        },
+        {
+          "id": "review-summary",
+          "tag": "div",
+          "attributes": {}
+        },
+        {
+          "id": "review-details",
+          "tag": "pre",
+          "attributes": {}
+        },
+        {
+          "id": "review-apply",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "review-discard",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "activity-list",
+          "tag": "div",
+          "attributes": {
+            "data-ui-slot": "activity"
+          }
+        },
+        {
+          "id": "inspector",
+          "tag": "section",
+          "attributes": {}
+        },
+        {
+          "id": "inspector-hint",
+          "tag": "p",
+          "attributes": {}
+        },
+        {
+          "id": "properties-form",
+          "tag": "form",
+          "attributes": {}
+        },
+        {
+          "id": "prop-text",
+          "tag": "textarea",
+          "attributes": {}
+        },
+        {
+          "id": "style-fields",
+          "tag": "div",
+          "attributes": {}
+        },
+        {
+          "id": "style-color",
+          "tag": "input",
+          "attributes": {}
+        },
+        {
+          "id": "style-background-color",
+          "tag": "input",
+          "attributes": {}
+        },
+        {
+          "id": "style-font-size",
+          "tag": "input",
+          "attributes": {}
+        },
+        {
+          "id": "style-font-weight",
+          "tag": "input",
+          "attributes": {}
+        },
+        {
+          "id": "style-line-height",
+          "tag": "input",
+          "attributes": {}
+        },
+        {
+          "id": "style-border-radius",
+          "tag": "input",
+          "attributes": {}
+        },
+        {
+          "id": "style-padding",
+          "tag": "input",
+          "attributes": {}
+        },
+        {
+          "id": "style-margin",
+          "tag": "input",
+          "attributes": {}
+        },
+        {
+          "id": "style-width",
+          "tag": "input",
+          "attributes": {}
+        },
+        {
+          "id": "style-height",
+          "tag": "input",
+          "attributes": {}
+        },
+        {
+          "id": "style-gap",
+          "tag": "input",
+          "attributes": {}
+        },
+        {
+          "id": "style-border",
+          "tag": "input",
+          "attributes": {}
+        },
+        {
+          "id": "style-display",
+          "tag": "input",
+          "attributes": {}
+        },
+        {
+          "id": "style-flex-direction",
+          "tag": "input",
+          "attributes": {}
+        },
+        {
+          "id": "style-align-items",
+          "tag": "input",
+          "attributes": {}
+        },
+        {
+          "id": "style-justify-content",
+          "tag": "input",
+          "attributes": {}
+        },
+        {
+          "id": "prop-href",
+          "tag": "input",
+          "attributes": {}
+        },
+        {
+          "id": "prop-src",
+          "tag": "input",
+          "attributes": {}
+        },
+        {
+          "id": "image-import",
+          "tag": "button",
+          "attributes": {
+            "type": "button"
+          }
+        },
+        {
+          "id": "prop-title",
+          "tag": "input",
+          "attributes": {}
+        },
+        {
+          "id": "properties-apply",
+          "tag": "button",
+          "attributes": {
+            "type": "submit"
+          }
+        },
+        {
+          "id": "display-options",
+          "tag": "datalist",
+          "attributes": {}
+        }
+      ],
+      "hooks": [
+        {
+          "tag": "button",
+          "attributes": {
+            "data-device": "Desktop"
+          }
+        },
+        {
+          "tag": "button",
+          "attributes": {
+            "data-device": "Tablet"
+          }
+        },
+        {
+          "tag": "button",
+          "attributes": {
+            "data-device": "Mobile"
+          }
+        },
+        {
+          "tag": "button",
+          "attributes": {
+            "data-prompt": "圆角 24px，添加阴影"
+          }
+        },
+        {
+          "tag": "button",
+          "attributes": {
+            "data-prompt": "内边距 32px，背景 #e6efe8"
+          }
+        },
+        {
+          "tag": "input",
+          "attributes": {
+            "data-style": "color"
+          }
+        },
+        {
+          "tag": "input",
+          "attributes": {
+            "data-style": "background-color"
+          }
+        },
+        {
+          "tag": "input",
+          "attributes": {
+            "data-style": "font-size"
+          }
+        },
+        {
+          "tag": "input",
+          "attributes": {
+            "data-style": "font-weight"
+          }
+        },
+        {
+          "tag": "input",
+          "attributes": {
+            "data-style": "line-height"
+          }
+        },
+        {
+          "tag": "input",
+          "attributes": {
+            "data-style": "border-radius"
+          }
+        },
+        {
+          "tag": "input",
+          "attributes": {
+            "data-style": "padding"
+          }
+        },
+        {
+          "tag": "input",
+          "attributes": {
+            "data-style": "margin"
+          }
+        },
+        {
+          "tag": "input",
+          "attributes": {
+            "data-style": "width"
+          }
+        },
+        {
+          "tag": "input",
+          "attributes": {
+            "data-style": "height"
+          }
+        },
+        {
+          "tag": "input",
+          "attributes": {
+            "data-style": "gap"
+          }
+        },
+        {
+          "tag": "input",
+          "attributes": {
+            "data-style": "border"
+          }
+        },
+        {
+          "tag": "input",
+          "attributes": {
+            "data-style": "display"
+          }
+        },
+        {
+          "tag": "input",
+          "attributes": {
+            "data-style": "flex-direction"
+          }
+        },
+        {
+          "tag": "input",
+          "attributes": {
+            "data-style": "align-items"
+          }
+        },
+        {
+          "tag": "input",
+          "attributes": {
+            "data-style": "justify-content"
+          }
+        }
+      ],
+      "selectors": [
+        ".app-header",
+        ".workspace",
+        ".canvas-panel",
+        ".version",
+        ".file-menu",
+        ".ai-panel",
+        ".left-panel",
+        ".device-switch",
+        ".canvas-toolbar",
+        ".canvas-label",
+        ".brand strong"
+      ],
+      "slots": [
+        {
+          "id": "recent-projects",
+          "name": "recent",
+          "tag": "div"
+        },
+        {
+          "id": "layers",
+          "name": "layers",
+          "tag": "div"
+        },
+        {
+          "id": "editor",
+          "name": "canvas",
+          "tag": "div"
+        },
+        {
+          "id": "selected",
+          "name": "selection",
+          "tag": "div"
+        },
+        {
+          "id": "activity-list",
+          "name": "activity",
+          "tag": "div"
+        }
+      ]
+    },
+    "home": {
+      "title": "页面首页与关系图",
+      "required": [
+        {
+          "id": "home",
+          "tag": "section",
+          "attributes": {}
+        },
+        {
+          "id": "home-new",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "home-import",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "home-open",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "home-model",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "home-design",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "home-search",
+          "tag": "input",
+          "attributes": {
+            "type": "search"
+          }
+        },
+        {
+          "id": "home-count",
+          "tag": "span",
+          "attributes": {}
+        },
+        {
+          "id": "home-expand",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "home-demo",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "home-zoom-out",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "home-zoom-label",
+          "tag": "span",
+          "attributes": {}
+        },
+        {
+          "id": "home-zoom-in",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "home-fit",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "relation-mode",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "relation-focus",
+          "tag": "select",
+          "attributes": {
+            "data-ui-slot": "relation-focus"
+          }
+        },
+        {
+          "id": "relation-hint",
+          "tag": "span",
+          "attributes": {}
+        },
+        {
+          "id": "home-canvas",
+          "tag": "div",
+          "attributes": {}
+        },
+        {
+          "id": "home-board",
+          "tag": "div",
+          "attributes": {
+            "data-ui-slot": "page-map"
+          }
+        },
+        {
+          "id": "home-search-results",
+          "tag": "div",
+          "attributes": {
+            "data-ui-slot": "search-results"
+          }
+        },
+        {
+          "id": "home-empty",
+          "tag": "div",
+          "attributes": {}
+        },
+        {
+          "id": "home-empty-new",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "home-selected-name",
+          "tag": "h2",
+          "attributes": {}
+        },
+        {
+          "id": "home-selected-info",
+          "tag": "p",
+          "attributes": {}
+        },
+        {
+          "id": "relation-panel",
+          "tag": "section",
+          "attributes": {}
+        },
+        {
+          "id": "relation-add",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "relation-list",
+          "tag": "div",
+          "attributes": {
+            "data-ui-slot": "relations"
+          }
+        },
+        {
+          "id": "relation-preview",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "relation-export",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "home-selected-controls",
+          "tag": "div",
+          "attributes": {}
+        },
+        {
+          "id": "home-parent",
+          "tag": "select",
+          "attributes": {
+            "data-ui-slot": "page-parent"
+          }
+        },
+        {
+          "id": "home-edit",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "home-new-child",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "home-rename",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "home-remove",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "home-selected-path",
+          "tag": "small",
+          "attributes": {}
+        },
+        {
+          "id": "home-status",
+          "tag": "div",
+          "attributes": {}
+        }
+      ],
+      "hooks": [],
+      "selectors": [
+        "#home .home-content",
+        "#home .home-actions",
+        "#home .home-side",
+        ".home-command-bar",
+        ".home-map-hint"
+      ],
+      "slots": [
+        {
+          "id": "relation-focus",
+          "name": "relation-focus",
+          "tag": "select"
+        },
+        {
+          "id": "home-board",
+          "name": "page-map",
+          "tag": "div"
+        },
+        {
+          "id": "home-search-results",
+          "name": "search-results",
+          "tag": "div"
+        },
+        {
+          "id": "relation-list",
+          "name": "relations",
+          "tag": "div"
+        },
+        {
+          "id": "home-parent",
+          "name": "page-parent",
+          "tag": "select"
+        }
+      ]
+    },
+    "settings": {
+      "title": "模型设置",
+      "required": [
+        {
+          "id": "settings-dialog",
+          "tag": "dialog",
+          "attributes": {}
+        },
+        {
+          "id": "settings-form",
+          "tag": "form",
+          "attributes": {}
+        },
+        {
+          "id": "settings-close",
+          "tag": "button",
+          "attributes": {
+            "type": "button"
+          }
+        },
+        {
+          "id": "demo-mode",
+          "tag": "input",
+          "attributes": {
+            "type": "checkbox"
+          }
+        },
+        {
+          "id": "endpoint",
+          "tag": "input",
+          "attributes": {
+            "type": "url"
+          }
+        },
+        {
+          "id": "model",
+          "tag": "input",
+          "attributes": {}
+        },
+        {
+          "id": "api-key",
+          "tag": "input",
+          "attributes": {
+            "type": "password"
+          }
+        },
+        {
+          "id": "key-state",
+          "tag": "p",
+          "attributes": {}
+        },
+        {
+          "id": "remember-key",
+          "tag": "input",
+          "attributes": {
+            "type": "checkbox"
+          }
+        },
+        {
+          "id": "timeout-seconds",
+          "tag": "input",
+          "attributes": {
+            "type": "number"
+          }
+        },
+        {
+          "id": "max-tokens",
+          "tag": "input",
+          "attributes": {
+            "type": "number"
+          }
+        },
+        {
+          "id": "clear-key",
+          "tag": "input",
+          "attributes": {
+            "type": "checkbox"
+          }
+        },
+        {
+          "id": "settings-error",
+          "tag": "div",
+          "attributes": {}
+        },
+        {
+          "id": "test-connection",
+          "tag": "button",
+          "attributes": {
+            "type": "button"
+          }
+        },
+        {
+          "id": "connection-state",
+          "tag": "p",
+          "attributes": {}
+        }
+      ],
+      "hooks": [],
+      "selectors": [
+        "#settings-form .dialog-footer"
+      ],
+      "slots": []
+    }
+  }
+}

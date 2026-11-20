@@ -2,15 +2,7 @@
   'use strict';
   const $=id=>document.getElementById(id);
   let links=[],active=false,working=false,context=null,selectionEpoch=0;
-  const bar=document.createElement('div');bar.className='relation-bar';
-  bar.innerHTML='<button id="relation-mode" aria-pressed="false">交互关系图</button><select id="relation-focus" aria-label="查看页面出口"></select><span id="relation-hint">目录连线表示父子分组；切换后查看点击跳转。</span>';
-  $('home').insertBefore(bar,$('home').querySelector('.home-content'));
-  const panel=document.createElement('section');panel.id='relation-panel';
-  panel.innerHTML='<h3>页面交互</h3><p>选中页面后设置点击跳转。</p><button id="relation-add">＋ 添加点击连接</button><div id="relation-list"></div><div class="home-side-actions"><button id="relation-preview">预览关联页面</button><button id="relation-export">导出交互 HTML</button></div><small>以选中页为起点，包含所有可到达页面，导出为一个 HTML。使用已保存的工程内容。</small>';
-  $('home-selected-controls').before(panel);
-  const dialog=document.createElement('dialog');dialog.id='relation-dialog';
-  dialog.innerHTML='<form id="relation-form"><h2>设置点击跳转</h2><p id="relation-source"></p><label>触发元素<select id="relation-element" required></select></label><label>交互名称<input id="relation-label" maxlength="100" required placeholder="例如：查看详情"></label><label>目标页面<select id="relation-target" required></select></label><p class="field-hint">点击连线对应的元素时，跳转优先于该元素原有点击行为。每个元素只能绑定一个目标。</p><p id="relation-error" role="alert"></p><div class="dialog-footer"><button type="button" id="relation-cancel">取消</button><button type="submit" id="relation-save" class="primary">保存连接</button></div></form>';
-  document.body.append(dialog);
+  const dialog=$('relation-dialog');
   async function call(promise){const result=await promise;if(!result?.ok)throw new Error(result?.error||'操作失败');return result.data;}
   async function run(fn){if(working)return;working=true;try{return await fn();}catch(error){window.studioHome.message(error.message,true);}finally{working=false;}}
   function option(value,text){const el=document.createElement('option');el.value=value;el.textContent=text;return el;}
@@ -18,7 +10,7 @@
     const project=await call(window.studio.libraryProject(id));
     // 使用与编辑器相同的序列化，避免自行猜测 GrapesJS 工程结构。
     const headless=grapesjs.init({headless:true,storageManager:false,telemetry:false,allowScripts:false,cssIcons:''});
-    try{headless.loadProjectData(project.data);return {id,name:project.name,html:headless.getHtml(),css:headless.getCss(),js:project.js,bodyAttributes:headless.getWrapper().getAttributes()};}
+    try{headless.loadProjectData(project.data);return {id,name:project.name,html:headless.getHtml(),css:(project.uiDesign?STUDIO_VIEW_BASE_CSS+'\n':'')+headless.getCss()+(project.uiDesign?'\n'+STUDIO_DESIGN_PREVIEW_CSS:''),js:project.js,bodyAttributes:headless.getWrapper().getAttributes()};}
     finally{headless.destroy();}
   }
   function elements(page){

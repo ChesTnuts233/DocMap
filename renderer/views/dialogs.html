@@ -1,0 +1,120 @@
+<div id="node-tools" class="node-tools" hidden>
+<button id="node-ai">✦ AI 修改</button>
+<button id="node-properties">属性</button>
+</div>
+<dialog id="design-dialog">
+  <div class="dialog-heading"><div><span class="eyebrow">DESIGN THE EDITOR</span><h2>设计 Editor 的界面</h2></div><button data-close="design-dialog" class="quiet">✕</button></div>
+  <p>从真实界面模板创建独立设计节点。改好后导出给 agent，接入下一版本。</p>
+  <div class="design-choices">
+    <button data-design-screen="workspace">编辑工作台<small>布局、工具栏、属性与 AI 面板；画布用受保护插槽表示。</small></button>
+    <button data-design-screen="home">节点图首页<small>页面管理与交互关系图；节点和连线由原控制器生成。</small></button>
+    <button data-design-screen="settings">模型设置<small>调整设置表单；不读取真实密钥，也不执行表单操作。</small></button>
+  </div>
+  <p id="design-error" role="status"></p>
+</dialog>
+<dialog id="node-dialog">
+<div class="dialog-heading">
+<h2 id="node-dialog-title">修改选中元素</h2>
+<button data-close="node-dialog" class="quiet">✕</button>
+</div>
+<textarea id="node-prompt" rows="4" placeholder="描述你想要的改变">
+</textarea>
+<div class="dialog-footer">
+<span>支持同时修改多个选中元素</span>
+<button id="node-submit" class="primary">生成修改方案</button>
+</div>
+</dialog>
+<dialog id="new-dialog">
+<div class="dialog-heading">
+<h2>从这里开始</h2>
+<button data-close="new-dialog" class="quiet">✕</button>
+</div>
+<p class="scope-hint">一个工程一个页面，可随时使用 AI 扩展。</p>
+<div class="template-grid">
+<button data-template="blank">
+<strong>空白画布</strong>
+<small>从基础结构开始</small>
+</button>
+<button data-template="sample">
+<strong>品牌展示页</strong>
+<small>内置完整交互样例</small>
+</button>
+<button data-template="portfolio">
+<strong>个人作品集</strong>
+<small>简洁、响应式布局</small>
+</button>
+</div>
+</dialog>
+<dialog id="recovery-dialog">
+<h2>找到了未保存的工作</h2>
+<p id="recovery-info">
+</p>
+<p class="field-hint">恢复自动草稿后，请保存为工程文件。</p>
+<div class="dialog-footer">
+<button id="recovery-discard">放弃草稿</button>
+<button id="recovery-restore" class="primary">恢复继续编辑</button>
+</div>
+</dialog>
+<dialog id="code-dialog" class="wide-dialog">
+<div class="dialog-heading">
+<h2>页面代码</h2>
+<button data-close="code-dialog" class="quiet">✕</button>
+</div>
+<div class="scope-tabs">
+<button data-code-tab="html" class="active">HTML</button>
+<button data-code-tab="css">CSS</button>
+<button data-code-tab="js">JavaScript</button>
+</div>
+<textarea id="code-html" class="code-editor" spellcheck="false">
+</textarea>
+<textarea id="code-css" class="code-editor" spellcheck="false" hidden>
+</textarea>
+<textarea id="code-js" class="code-editor" spellcheck="false" hidden>
+</textarea>
+<p id="code-error" class="error">
+</p>
+<div class="dialog-footer">
+<span>修改可撤销；脚本仅在预览或导出页面运行。</span>
+<button id="code-apply" class="primary">应用代码</button>
+</div>
+</dialog>
+<dialog id="report-dialog">
+<div class="dialog-heading">
+<h2 id="report-title">导入报告</h2>
+<button data-close="report-dialog" class="quiet">✕</button>
+</div>
+<div id="report-content">
+</div>
+</dialog>
+<dialog id="home-name-dialog" class="home-name-dialog">
+<form id="home-name-form">
+<h2 id="home-name-title">新建页面</h2>
+<input id="home-name" maxlength="100" required aria-label="页面名称">
+<div class="dialog-footer">
+<button type="button" id="home-name-cancel">取消</button>
+<button class="primary" type="submit">确定</button>
+</div>
+</form>
+</dialog>
+<dialog id="relation-dialog">
+<form id="relation-form">
+<h2>设置点击跳转</h2>
+<p id="relation-source">
+</p>
+<label>触发元素<select id="relation-element" required>
+</select>
+</label>
+<label>交互名称<input id="relation-label" maxlength="100" required placeholder="例如：查看详情">
+</label>
+<label>目标页面<select id="relation-target" required>
+</select>
+</label>
+<p class="field-hint">点击连线对应的元素时，跳转优先于该元素原有点击行为。每个元素只能绑定一个目标。</p>
+<p id="relation-error" role="alert">
+</p>
+<div class="dialog-footer">
+<button type="button" id="relation-cancel">取消</button>
+<button type="submit" id="relation-save" class="primary">保存连接</button>
+</div>
+</form>
+</dialog>

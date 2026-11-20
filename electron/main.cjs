@@ -60,6 +60,14 @@ async function loadConfig() {
   } catch { config.apiKey = ''; config.rememberKey = false; }
 }
 function installHandlers() {
+  handle('design:source', screenId => require('./ui-design.cjs').source(screenId));
+  handle('design:export', async input => {
+    const handoff = require('./ui-design.cjs').createHandoff(input);
+    const result = await dialog.showSaveDialog(mainWindow, { title: '导出 Editor 界面设计包', defaultPath: 'Editor-' + handoff.uiDesign.screenId + '.studio-ui.json', filters: [{ name: 'Editor 界面设计包', extensions: ['json'] }] });
+    if (result.canceled || !result.filePath) return null;
+    await atomicWrite(result.filePath, JSON.stringify(handoff, null, 2));
+    return result.filePath;
+  });
   handle('library:list', () => library.list());
   handle('library:links', () => library.links());
   handle('library:project', async id => {

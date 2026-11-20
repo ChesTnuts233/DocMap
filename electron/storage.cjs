@@ -30,7 +30,9 @@ function validateProject(input) {
     }
   }
   check(input.data);
-  return { format: 'html-studio-v2', name: String(input.name || '未命名页面').slice(0, 100), data: input.data, js: input.js, activity: Array.isArray(input.activity) ? input.activity.slice(-30).map(item => ({ prompt: String(item.prompt || '').slice(0, 10000), summary: String(item.summary || '').slice(0, 1000), time: String(item.time || '').slice(0, 40) })) : [] };
+  const design = input.uiDesign ? { uiDesign: require('./ui-design.cjs').metadata(input.uiDesign) } : {};
+  if (input.uiDesign && input.js.trim()) throw new Error('界面设计工程不能包含页面脚本；行为逻辑请由 agent 接入。');
+  return { format: 'html-studio-v2', name: String(input.name || '未命名页面').slice(0, 100), data: input.data, js: input.js, ...design, activity: Array.isArray(input.activity) ? input.activity.slice(-30).map(item => ({ prompt: String(item.prompt || '').slice(0, 10000), summary: String(item.summary || '').slice(0, 1000), time: String(item.time || '').slice(0, 40) })) : [] };
 }
 async function readProject(file) {
   const stat = await fs.stat(file);

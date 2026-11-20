@@ -1,0 +1,243 @@
+<header class="app-header">
+    <div class="brand">
+<span class="brand-mark">h.</span>
+<div>
+<strong>HTML Studio</strong>
+<small>把想法，变成可交互的页面。</small>
+</div>
+<span class="version">1.0</span>
+</div>
+    <nav aria-label="文件操作">
+<details class="file-menu">
+<summary>文件 ▾</summary>
+<div>
+<button id="new-project">新建页面</button>
+<button id="import-html">导入 HTML</button>
+<button id="save-as">工程另存为</button>
+<div class="menu-divider">
+</div>
+<strong>最近工程</strong>
+<div data-ui-slot="recent" id="recent-projects">
+</div>
+<button id="help-open">使用帮助</button>
+</div>
+</details>
+      <button id="back-home" class="quiet">← 页面首页</button>
+      <button id="open-project" class="quiet">打开工程</button>
+      <button id="save-project" class="quiet">保存工程</button>
+      <button id="preview">预览 ↗</button>
+      <button id="export" class="primary">导出 HTML ↓</button>
+    </nav>
+  </header>
+<main class="workspace">
+    <aside class="left-panel">
+      <div class="panel-heading">
+<span>页面结构</span>
+<span class="muted">01</span>
+</div>
+      <div class="page-label">
+<span class="page-icon">▤</span>
+<div>
+<input id="project-name" aria-label="工程名称" maxlength="100" value="我的页面">
+<small id="file-state">未保存到文件</small>
+</div>
+</div>
+      <div class="section-label">图层 <span>点选 / Ctrl 多选</span>
+</div>
+<input id="layer-search" class="layer-search" placeholder="搜索元素、文字或 ID" aria-label="搜索图层">
+      <div data-ui-slot="layers" id="layers" class="layers" aria-label="页面图层">
+</div>
+      <div class="left-footer">
+<span class="status-dot">
+</span>
+<span id="autosave-state">本地编辑</span>
+</div>
+    </aside>
+    <section class="canvas-panel" aria-label="编辑画布">
+      <div hidden id="design-bar">
+<span id="design-state">界面设计模式</span>
+<button id="design-check">检查插槽</button>
+<button id="design-handoff">导出给 agent</button>
+</div>
+<div class="canvas-toolbar">
+        <div class="toolbar-group">
+<button id="undo" title="撤销 Ctrl+Z" disabled>↶</button>
+<button id="redo" title="重做 Ctrl+Shift+Z" disabled>↷</button>
+<span class="toolbar-divider">
+</span>
+<button id="parent" class="quiet" title="选中当前元素的父级">选父级 ↑</button>
+<button title="将选中元素的点击连接到另一个页面" id="connect-page">连接页面</button>
+</div>
+        <div class="device-switch">
+<button data-device="Desktop" class="active">桌面</button>
+<button data-device="Tablet">平板</button>
+<button data-device="Mobile">手机</button>
+</div>
+        <span class="canvas-label">单页工程</span>
+      </div>
+<div class="edit-toolbar">
+<select id="insert-type" aria-label="插入组件">
+<option value="text">段落</option>
+<option value="heading">标题</option>
+<option value="button">按钮</option>
+<option value="container">容器</option>
+<option value="card">卡片</option>
+<option value="columns">双列布局</option>
+<option value="image">图片</option>
+</select>
+<button id="insert-element">＋ 插入</button>
+<span class="toolbar-divider">
+</span>
+<button id="duplicate">复制</button>
+<button id="delete-element">删除</button>
+<button id="move-up">上移</button>
+<button id="move-down">下移</button>
+<button id="code-open">HTML / CSS / JS</button>
+</div>
+      <div class="canvas-hint">点击元素开始编辑 <span>·</span> Ctrl / ⌘ / Shift + 点击多选 <span>·</span> 双击打开修改输入</div>
+      <div data-ui-slot="canvas" id="editor">
+</div>
+      <div class="canvas-footer">
+<span id="selection-count">未选择元素</span>
+<span>编辑模式 · 交互请打开预览</span>
+</div>
+    </section>
+    <aside class="ai-panel">
+      <div class="panel-heading">
+<span>AI 设计助手 <span class="spark">✦</span>
+</span>
+<button id="settings-open" class="quiet small">模型设置</button>
+</div>
+<div class="side-tabs">
+<button id="tab-ai" class="active">✦ AI 助手</button>
+<button id="tab-properties">属性编辑</button>
+</div>
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+    <section id="ai-pane">
+<div id="model-badge" class="model-badge">本地演示 · 不调用模型</div>
+<div class="ai-intro">
+<span class="eyebrow">MAKE IT YOURS</span>
+<h1>选中，然后描述。</h1>
+<p>先查看修改方案，再应用到页面。</p>
+</div>
+<div class="scope-tabs" role="group" aria-label="修改范围">
+<button id="scope-selection" class="active">修改所选</button>
+<button id="scope-current">修改整页</button>
+<button id="scope-page">生成新页</button>
+</div>
+<div id="scope-hint" class="scope-hint">只修改选中的元素；支持一次修改多个。</div>
+<div class="selected-heading">
+<strong>选中元素</strong>
+<button id="clear-selection" class="quiet small">清空</button>
+</div>
+<div data-ui-slot="selection" id="selected" class="selected-list">
+</div>
+<label class="prompt-label" for="prompt">你想怎样修改？</label>
+<textarea id="prompt" placeholder="例如：圆角 24px，内边距 32px，添加阴影" rows="5" maxlength="10000">
+</textarea>
+<div class="prompt-examples">
+<button data-prompt="圆角 24px，添加阴影">圆角与阴影</button>
+<button data-prompt="内边距 32px，背景 #e6efe8">柔和卡片</button>
+</div>
+<button id="apply" class="primary apply-button">✦ 生成修改方案</button>
+<button id="cancel" class="cancel-button" hidden>取消请求</button>
+<div id="status" class="status-message" role="status" aria-live="polite">先选中元素，再输入修改要求。支持 Ctrl+Enter 提交。</div>
+<section id="review" class="review" hidden>
+<strong>待应用的修改</strong>
+<div id="review-summary">
+</div>
+<pre id="review-details">
+</pre>
+<div class="button-row">
+<button id="review-apply" class="primary">应用修改</button>
+<button id="review-discard">放弃</button>
+</div>
+</section>
+<details class="activity">
+<summary>AI 修改记录</summary>
+<div data-ui-slot="activity" id="activity-list">
+</div>
+</details>
+<div class="ai-bottom">
+<strong>每一步都能回退</strong>
+<p>自动草稿保护未保存的工作。<br>工程用于继续编辑，HTML 用于发布。</p>
+</div>
+</section>
+<section hidden id="inspector">
+<p id="inspector-hint" class="scope-hint">先选择一个或多个元素。</p>
+<form id="properties-form">
+<label>文字内容 <small>修改后替换该元素的全部内部内容</small>
+<textarea id="prop-text" rows="2" placeholder="选择单个元素后编辑">
+</textarea>
+</label>
+<div class="property-grid" id="style-fields">
+<label>文字颜色<input placeholder="未设置 / 多值" id="style-color" data-style="color">
+</label>
+<label>背景颜色<input placeholder="未设置 / 多值" id="style-background-color" data-style="background-color">
+</label>
+<label>字号<input placeholder="未设置 / 多值" id="style-font-size" data-style="font-size">
+</label>
+<label>字重<input placeholder="未设置 / 多值" id="style-font-weight" data-style="font-weight">
+</label>
+<label>行高<input placeholder="未设置 / 多值" id="style-line-height" data-style="line-height">
+</label>
+<label>圆角<input placeholder="未设置 / 多值" id="style-border-radius" data-style="border-radius">
+</label>
+<label>内边距<input placeholder="未设置 / 多值" id="style-padding" data-style="padding">
+</label>
+<label>外边距<input placeholder="未设置 / 多值" id="style-margin" data-style="margin">
+</label>
+<label>宽度<input placeholder="未设置 / 多值" id="style-width" data-style="width">
+</label>
+<label>高度<input placeholder="未设置 / 多值" id="style-height" data-style="height">
+</label>
+<label>子项间距<input placeholder="未设置 / 多值" id="style-gap" data-style="gap">
+</label>
+<label>边框<input placeholder="未设置 / 多值" id="style-border" data-style="border">
+</label>
+<label>布局方式<input list="display-options" placeholder="未设置 / 多值" id="style-display" data-style="display">
+</label>
+<label>排列方向<input placeholder="未设置 / 多值" id="style-flex-direction" data-style="flex-direction">
+</label>
+<label>交叉轴对齐<input placeholder="未设置 / 多值" id="style-align-items" data-style="align-items">
+</label>
+<label>主轴对齐<input placeholder="未设置 / 多值" id="style-justify-content" data-style="justify-content">
+</label>
+</div>
+<label>链接地址<input id="prop-href" placeholder="https://… 或 #锚点">
+</label>
+<label>图片地址<input id="prop-src" placeholder="https://… 或导入本地图片">
+</label>
+<button type="button" id="image-import">导入本地图片</button>
+<label>提示文字 / 图片描述<input id="prop-title">
+</label>
+<button id="properties-apply" type="submit" class="primary">应用属性</button>
+<p class="field-hint">多选时仅修改你编辑过的样式字段；清空字段会移除该元素的样式覆盖。</p>
+</form>
+<datalist id="display-options">
+<option value="block">
+</option>
+<option value="flex">
+</option>
+<option value="grid">
+</option>
+<option value="inline-block">
+</option>
+<option value="none">
+</option>
+</datalist>
+</section>
+</aside>
+  </main>

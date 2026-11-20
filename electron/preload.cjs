@@ -1,5 +1,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('studio', {
+  designSource: screenId => ipcRenderer.invoke('design:source', screenId),
+  designExport: input => ipcRenderer.invoke('design:export', input),
   libraryList: () => ipcRenderer.invoke('library:list'),
   libraryLinks: () => ipcRenderer.invoke('library:links'),
   libraryProject: id => ipcRenderer.invoke('library:project',id),

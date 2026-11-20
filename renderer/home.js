@@ -1,10 +1,8 @@
 (() => {
   'use strict';
   const $=id=>document.getElementById(id);
-  const root=document.createElement('section');root.id='home';root.setAttribute('aria-label','页面思维导图首页');
-  root.innerHTML='<header class="home-header"><div><h1>我的 HTML 页面</h1><p>每个节点都是一张可编辑的页面，点击名称继续创作。</p></div><div class="home-actions"><button id="home-new" class="primary">＋ 新建页面</button><button id="home-import">导入 HTML</button><button id="home-open">打开工程</button><button id="home-model">模型设置</button></div></header><div class="home-command-bar"><input id="home-search" type="search" placeholder="搜索页面名称…" aria-label="搜索页面"><span id="home-count"></span><button id="home-expand" class="home-secondary">全部展开</button><button id="home-demo" class="home-secondary">体验示例</button><div class="zoom"><button id="home-zoom-out" aria-label="缩小">−</button><span id="home-zoom-label">100%</span><button id="home-zoom-in" aria-label="放大">＋</button><button id="home-fit">适应画布</button></div></div><div class="home-content"><div id="home-canvas" class="home-canvas" aria-label="页面关系画布"><div id="home-board" class="home-board"></div><div id="home-search-results" class="home-search-results"></div><div id="home-empty" class="home-empty"><h2>从第一张页面开始</h2><p>新建页面、导入已有 HTML，或者打开以前保存的工程。<br>页面会保留在这里，随时回来继续编辑。</p><button id="home-empty-new" class="primary">新建第一张页面</button></div><div class="home-map-hint">拖动空白处平移 · 滚轮缩放 · 拖动节点到另一节点调整层级</div></div><aside class="home-side"><h2 id="home-selected-name">页面目录</h2><p id="home-selected-info">点击节点的“整理”调整名称与层级。</p><div id="home-selected-controls" hidden><label for="home-parent">上级页面</label><select id="home-parent"></select><div class="home-side-actions"><button id="home-edit">打开编辑</button><button id="home-new-child">新增子页面</button><button id="home-rename">重命名节点</button><button id="home-remove">从首页移除</button></div><small id="home-selected-path"></small></div><small>新页面自动存入本机页面库。保存的工程自动加入首页；移除节点不会删除文件。</small></aside></div><div id="home-status" class="home-status" role="status">正在读取页面目录…</div>';
-  document.body.append(root);
-  const dialog=document.createElement('dialog');dialog.className='home-name-dialog';dialog.id='home-name-dialog';dialog.innerHTML='<form id="home-name-form"><h2 id="home-name-title">新建页面</h2><input id="home-name" maxlength="100" required aria-label="页面名称"><div class="dialog-footer"><button type="button" id="home-name-cancel">取消</button><button class="primary" type="submit">确定</button></div></form>';document.body.append(dialog);
+  const root=$('home');
+  const dialog=$('home-name-dialog');
   let actions,nodes=[],selected=null,scale=1,tx=36,ty=44,layout=new Map(),width=1000,height=700,busy=false,nameAction;
   const collapsed=new Set();
   const message=(text,error=false)=>{$('home-status').textContent=text;$('home-status').style.color=error?'#a33b36':'';};
@@ -50,6 +48,7 @@
   function create(parentId=null){askName(parentId?'新建子页面':'新建页面','新页面',name=>actions.create(name,parentId));}
   $('home-name-cancel').onclick=()=>dialog.close();$('home-name-form').onsubmit=event=>{event.preventDefault();const value=$('home-name').value.trim();if(!value)return;dialog.close();run(()=>nameAction(value));};
   $('home-new').onclick=()=>create();$('home-empty-new').onclick=()=>create();$('home-new-child').onclick=()=>create(selected);
+  $('home-design').onclick=()=>actions.design();
   $('home-open').onclick=()=>run(()=>actions.openProject());$('home-import').onclick=()=>run(()=>actions.importHtml());$('home-demo').onclick=()=>run(()=>actions.demo());$('home-model').onclick=()=>actions.settings();
   $('home-edit').onclick=()=>selected&&run(()=>actions.open(selected));$('home-rename').onclick=()=>{const node=nodes.find(n=>n.id===selected);if(node)askName('重命名节点',node.name,async name=>{await call(window.studio.libraryRename({id:node.id,name}));await refresh();});};
   $('home-remove').onclick=()=>selected&&run(async()=>{const removed=await call(window.studio.libraryRemove({id:selected}));if(removed)await refresh();});$('home-parent').onchange=()=>selected&&run(async()=>{await call(window.studio.libraryMove({id:selected,parentId:$('home-parent').value||null}));await refresh();});

@@ -1,0 +1,48 @@
+<dialog id="settings-dialog">
+    <form id="settings-form">
+      <div class="dialog-heading">
+<div>
+<span class="eyebrow">BRING YOUR OWN MODEL</span>
+<h2>连接你的模型</h2>
+</div>
+<button type="button" id="settings-close" class="quiet">✕</button>
+</div>
+      <label class="check-row">
+<input id="demo-mode" type="checkbox" checked>
+<span>本地演示模式<small>使用固定规则验证编辑流程，不调用 AI。</small>
+</span>
+</label>
+      <label>接口地址<input id="endpoint" type="url" required placeholder="https://your-provider.com/v1">
+</label>
+      <p class="field-hint">支持 Base URL 或完整 /chat/completions 地址。兼容本地 Ollama、vLLM 及提供 OpenAI 兼容接口的服务。</p>
+      <label>模型名称<input id="model" placeholder="填写服务端实际模型 ID" autocomplete="off">
+</label>
+      <label>API Key <span class="optional">本地服务可留空</span>
+<input id="api-key" type="password" placeholder="密钥仅保留在本次会话" autocomplete="off">
+</label>
+      <p id="key-state" class="field-hint">密钥不写入工程、HTML 或磁盘；重启应用后需重新填写。</p>
+      <label class="check-row compact">
+<input id="remember-key" type="checkbox">
+<span>使用系统加密记住 API Key</span>
+</label>
+<div class="property-grid">
+<label>超时（秒）<input id="timeout-seconds" type="number" min="10" max="300" value="120">
+</label>
+<label>输出 tokens（0 默认）<input title="0 表示使用服务端默认限制，不发送 max_tokens 参数" id="max-tokens" type="number" min="0" max="64000" value="0">
+</label>
+</div>
+<label class="check-row compact">
+<input id="clear-key" type="checkbox">
+<span>清除本次会话已保存的密钥</span>
+</label>
+      <div id="settings-error" class="error" role="alert">
+</div>
+      <button type="button" id="test-connection">保存配置并测试连接</button>
+<p id="connection-state" class="field-hint">
+</p>
+<div class="dialog-footer">
+<span>当前支持 Chat Completions 协议</span>
+<button type="submit" class="primary">保存设置</button>
+</div>
+    </form>
+  </dialog>

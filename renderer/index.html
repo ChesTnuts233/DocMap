@@ -8,73 +8,20 @@
   <link rel="stylesheet" href="../node_modules/grapesjs/dist/css/grapes.min.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="relations.css">
+  <link rel="stylesheet" href="views/workspace.css">
+  <link rel="stylesheet" href="views/home.css">
+  <link rel="stylesheet" href="views/settings.css">
+  <link rel="stylesheet" href="design.css">
 </head>
 <body data-view="home">
-  <header class="app-header">
-    <div class="brand"><span class="brand-mark">h.</span><div><strong>HTML Studio</strong><small>把想法，变成可交互的页面。</small></div><span class="version">PROTOTYPE</span></div>
-    <nav aria-label="文件操作">
-      <button id="back-home" class="quiet">← 页面首页</button>
-      <button id="open-project" class="quiet">打开工程</button>
-      <button id="save-project" class="quiet">保存工程</button>
-      <button id="preview">预览 ↗</button>
-      <button id="export" class="primary">导出 HTML ↓</button>
-    </nav>
-  </header>
-  <main class="workspace">
-    <aside class="left-panel">
-      <div class="panel-heading"><span>页面结构</span><span class="muted">01</span></div>
-      <div class="page-label"><span class="page-icon">▤</span><div><strong>我的页面</strong><small>HTML · CSS · JavaScript</small></div></div>
-      <div class="section-label">图层 <span>点选 / Ctrl 多选</span></div>
-      <div id="layers" class="layers" aria-label="页面图层"></div>
-      <div class="left-footer"><span class="status-dot"></span>本地编辑 · 浏览器可运行</div>
-    </aside>
-    <section class="canvas-panel" aria-label="编辑画布">
-      <div class="canvas-toolbar">
-        <div class="toolbar-group"><button id="undo" title="撤销 Ctrl+Z" disabled>↶</button><button id="redo" title="重做 Ctrl+Shift+Z" disabled>↷</button><span class="toolbar-divider"></span><button id="parent" class="quiet" title="选中当前元素的父级">选父级 ↑</button></div>
-        <div class="device-switch"><button data-device="Desktop" class="active">桌面</button><button data-device="Mobile">手机</button></div>
-        <span class="canvas-label">实时画布</span>
-      </div>
-      <div class="canvas-hint">点击元素开始编辑 <span>·</span> Ctrl / ⌘ / Shift + 点击多选 <span>·</span> 双击打开修改输入</div>
-      <div id="editor"></div>
-      <div class="canvas-footer"><span id="selection-count">未选择元素</span><span>编辑模式 · 交互请打开预览</span></div>
-    </section>
-    <aside class="ai-panel">
-      <div class="panel-heading"><span>AI 设计助手 <span class="spark">✦</span></span><button id="settings-open" class="quiet small">模型设置</button></div>
-      <div id="model-badge" class="model-badge">本地演示 · 不调用模型</div>
-      <div class="ai-intro"><span class="eyebrow">MAKE IT YOURS</span><h1>选中，然后描述。</h1><p>从一个标题到一组卡片，<br>让修改落在你指定的位置。</p></div>
-      <div class="scope-tabs" role="group" aria-label="修改范围"><button id="scope-selection" class="active">修改所选</button><button id="scope-page">生成新页面</button></div>
-      <div id="scope-hint" class="scope-hint">只修改选中的元素；支持一次修改多个。</div>
-      <div class="selected-heading"><strong>选中元素</strong><button id="clear-selection" class="quiet small">清空</button></div>
-      <div id="selected" class="selected-list"><div class="empty-selection">← 在画布或图层中选择元素</div></div>
-      <label class="prompt-label" for="prompt">你想怎样修改？</label>
-      <textarea id="prompt" placeholder="例如：圆角 24px，内边距 32px，添加阴影" rows="5" maxlength="10000"></textarea>
-      <div class="prompt-examples"><button data-prompt="圆角 24px，添加阴影">圆角与阴影</button><button data-prompt="内边距 32px，背景 #e6efe8">柔和卡片</button></div>
-      <button id="apply" class="primary apply-button">✦ 应用修改</button>
-      <button id="cancel" class="cancel-button" hidden>取消请求</button>
-      <div id="status" class="status-message" role="status" aria-live="polite">先选中元素，再输入修改要求。支持 Ctrl+Enter 提交。</div>
-      <div class="ai-bottom"><strong>可撤销的每一次尝试</strong><p>一次 AI 修改作为一步历史记录。<br>导出 HTML 后，无需此编辑器即可打开。</p></div>
-    </aside>
-  </main>
-  <dialog id="settings-dialog">
-    <form id="settings-form">
-      <div class="dialog-heading"><div><span class="eyebrow">BRING YOUR OWN MODEL</span><h2>连接你的模型</h2></div><button type="button" id="settings-close" class="quiet">✕</button></div>
-      <label class="check-row"><input id="demo-mode" type="checkbox" checked><span>本地演示模式<small>使用固定规则验证编辑流程，不调用 AI。</small></span></label>
-      <label>接口地址<input id="endpoint" type="url" required placeholder="https://your-provider.com/v1"></label>
-      <p class="field-hint">支持 Base URL 或完整 /chat/completions 地址。兼容本地 Ollama、vLLM 及提供 OpenAI 兼容接口的服务。</p>
-      <label>模型名称<input id="model" placeholder="填写服务端实际模型 ID" autocomplete="off"></label>
-      <label>API Key <span class="optional">本地服务可留空</span><input id="api-key" type="password" placeholder="密钥仅保留在本次会话" autocomplete="off"></label>
-      <p id="key-state" class="field-hint">密钥不写入工程、HTML 或磁盘；重启应用后需重新填写。</p>
-      <label class="check-row compact"><input id="clear-key" type="checkbox"><span>清除本次会话已保存的密钥</span></label>
-      <div id="settings-error" class="error" role="alert"></div>
-      <div class="dialog-footer"><span>当前支持 Chat Completions 协议</span><button type="submit" class="primary">保存设置</button></div>
-    </form>
-  </dialog>
   <script src="../node_modules/grapesjs/dist/grapes.min.js"></script>
   <script src="sample.js"></script>
   <script src="templates.js"></script>
+  <script src="view-templates.js"></script>
+  <script src="design-contract.js"></script>
   <script src="ui.js"></script>
   <script src="home.js"></script>
-  <link rel="stylesheet" href="relations.css">
   <script src="relations.js"></script>
   <script src="app.js"></script>
 </body>

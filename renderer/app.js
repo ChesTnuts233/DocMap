@@ -2,6 +2,7 @@
   'use strict';
   const $ = selector => document.querySelector(selector);
   let pageScript = STUDIO_SAMPLE.js;
+  let uiDesign = null;
   let mode = 'selection';
   let busy = false;
   let cancelled = false;
@@ -21,7 +22,7 @@
   let fileBusy = false;
   let changedFields = new Set();
   let homeActive = true;
-  const connectButton=document.createElement('button');connectButton.id='connect-page';connectButton.textContent='连接页面';connectButton.title='将选中元素的点击连接到另一个页面';$('#parent').after(connectButton);
+  const connectButton=$('#connect-page');
   const editor = grapesjs.init({
     container: '#editor', height: '100%', width: 'auto', storageManager: false,
     panels: { defaults: [] }, telemetry: false, allowScripts: false, cssIcons: '',
@@ -41,6 +42,29 @@
     if (!result?.ok) throw new Error(result?.error || '操作未完成。');
     return result.data;
   }
+  function assertDesign() {
+    if (!uiDesign) return;
+    if (pageScript.trim()) throw new Error('界面设计模式只修改模板和样式；请把行为需求交给 agent。');
+    StudioDesignContract.assert(editor.getHtml(), STUDIO_CONTRACTS.screens[uiDesign.screenId], { design: true });
+  }
+  function setupDesign() {
+    const wasSuspended = suspended; suspended = true;
+    try {
+      $('#design-bar').hidden = !uiDesign;
+      $('#design-state').textContent = uiDesign ? STUDIO_CONTRACTS.screens[uiDesign.screenId].title + ' · 界面设计 · 动态插槽受保护' : '';
+      $('#code-js').readOnly = Boolean(uiDesign);
+      $('#scope-page').disabled = Boolean(uiDesign);
+      if (uiDesign && mode === 'page') setMode('current');
+      const doc = editor.Canvas.getDocument();
+      doc?.getElementById('studio-design-base')?.remove();
+      if (doc) { delete doc.body.dataset.uiDesign; delete doc.body.dataset.view; }
+      if (!uiDesign) return;
+      if (doc) { doc.body.dataset.uiDesign = uiDesign.screenId; doc.body.dataset.view = uiDesign.screenId === 'home' ? 'home' : 'editor'; const style = doc.createElement('style'); style.id = 'studio-design-base'; style.textContent = STUDIO_VIEW_BASE_CSS + '\n' + STUDIO_DESIGN_PREVIEW_CSS; doc.head.append(style); }
+      walk(component => {
+        if (component.getAttributes()['data-ui-slot']) component.set({ removable: false, copyable: false, editable: false, droppable: false, draggable: false });
+      });
+    } finally { suspended = wasSuspended; }
+  }
   function walk(fn, root = editor.getWrapper(), depth = -1) {
     if (depth >= 0) fn(root, depth);
     root.components().forEach(child => walk(fn, child, depth + 1));
@@ -57,6 +81,7 @@
     return items.filter(c => { let parent = c.parent(); while (parent) { if (set.has(parent)) return false; parent = parent.parent(); } return true; });
   }
   function selectComponent(component, multiple = false) {
+    if (uiDesign && component) { let parent = component; while (parent && parent !== editor.getWrapper()) { if (parent.getAttributes()['data-ui-slot']) { component = parent; break; } parent = parent.parent(); } }
     if (!component || component === editor.getWrapper()) { if (!multiple) editor.select(); return; }
     if (multiple) editor.selectToggle(component); else editor.select(component);
     refreshSelection();
@@ -134,7 +159,7 @@
     doc.addEventListener('keydown', shortcuts, true);
     doc.addEventListener('scroll', positionNodeTools, true);
   }
-  function project() { return { format: 'html-studio-v2', name: $('#project-name').value.trim() || '未命名页面', data: editor.getProjectData(), js: pageScript, activity }; }
+  function project() { return { format: 'html-studio-v2', name: $('#project-name').value.trim() || '未命名页面', data: editor.getProjectData(), js: pageScript, activity, ...(uiDesign ? { uiDesign } : {}) }; }
   function snapshot() { return JSON.stringify(project()); }
   function updateHistoryButtons() {
     $('#undo').disabled = historyIndex <= 0;
@@ -143,6 +168,7 @@
   function record() {
     clearTimeout(historyTimer);
     if (suspended) return;
+    try { assertDesign(); } catch (error) { if (history[historyIndex]) restore(history[historyIndex]); status(error.message, true); return; }
     const value = snapshot();
     if (history[historyIndex] === value) return;
     history = history.slice(0, historyIndex + 1); history.push(value);
@@ -153,15 +179,17 @@
   function restore(value) {
     const project = JSON.parse(value);
     suspended = true; clearTimeout(historyTimer);
+    uiDesign = project.uiDesign || null;
     editor.select(); editor.loadProjectData(project.data); pageScript = project.js;
     $('#project-name').value = project.name || '未命名页面'; activity = project.activity || [];
+    setupDesign();
     suspended = false; refreshTree(); refreshActivity(); updateHistoryButtons(); documentChanged();
   }
   function undo() { record(); if (historyIndex > 0) { restore(history[--historyIndex]); status('已撤销。'); } }
   function redo() { if (historyIndex < history.length - 1) { restore(history[++historyIndex]); status('已重做。'); } }
   function transaction(fn) {
     record(); const before = snapshot(); suspended = true;
-    try { fn(); } catch (error) { restore(before); throw error; } finally { suspended = false; }
+    try { fn(); assertDesign(); setupDesign(); } catch (error) { restore(before); throw error; } finally { suspended = false; }
     record(); refreshTree();
   }
   function sanitizeHtml(html) {
@@ -175,9 +203,9 @@
     return doc.body.innerHTML;
   }
   function escapeHtml(text) { const element = document.createElement('div'); element.textContent = text; return element.innerHTML; }
-  function getPage() { return { name: project().name, html: sanitizeHtml(editor.getHtml()), css: editor.getCss(), js: pageScript, bodyAttributes: editor.getWrapper().getAttributes() }; }
+  function getPage() { assertDesign(); return { name: project().name, html: sanitizeHtml(editor.getHtml()), css: (uiDesign ? STUDIO_VIEW_BASE_CSS + '\n' : '') + editor.getCss() + (uiDesign ? '\n' + STUDIO_DESIGN_PREVIEW_CSS : ''), js: pageScript, bodyAttributes: editor.getWrapper().getAttributes() }; }
   function dirty() { return !homeActive && snapshot() !== savedSnapshot; }
-  function filePayload() { record(); return { docId: documentState.id, revision, project: project(), dirty: dirty() }; }
+  function filePayload() { record(); assertDesign(); return { docId: documentState.id, revision, project: project(), dirty: dirty() }; }
   function updateFileState() {
     const changed = dirty();
     $('#file-state').textContent = (changed ? '● 未保存 · ' : '') + (documentState?.path ? documentState.path.split(/[\\/]/).pop() : '未保存到文件');
@@ -217,6 +245,7 @@
     homeActive = false; window.studioHome.hide();
     clearTimeout(autoTimer); clearTimeout(historyTimer); discardPending();
     documentState = result.document; revision = 0; sessionReady = false; suspended = true;
+    uiDesign = result.project?.uiDesign || null;
     editor.select();
     if (result.project) {
       editor.loadProjectData(result.project.data); pageScript = result.project.js;
@@ -228,6 +257,7 @@
       editor.getWrapper().addAttributes(page.bodyAttributes || {});
       $('#project-name').value = page.name || '未命名页面'; activity = [];
     }
+    setupDesign();
     suspended = false; history = [snapshot()]; historyIndex = 0; savedSnapshot = isDirty ? '' : snapshot();
     sessionReady = true; refreshTree(); refreshActivity(); updateHistoryButtons(); documentChanged();
     if (result.recent) refreshRecent(result.recent);
@@ -235,7 +265,7 @@
   }
   function projectFromPage(page) {
     const parsed=editor.Parser.parseHtml(sanitizeHtml(page.html));
-    return {format:'html-studio-v2',name:page.name||'新页面',data:{pages:[{component:{tagName:'body',attributes:page.bodyAttributes||{},components:parsed.html}}],styles:[...(parsed.css||[]),...editor.Parser.parseCss(page.css||'')]},js:page.js||'',activity:[]};
+    return {format:'html-studio-v2',name:page.name||'新页面',data:{pages:[{component:{tagName:'body',attributes:page.bodyAttributes||{},components:parsed.html}}],styles:[...(parsed.css||[]),...editor.Parser.parseCss(page.css||'')]},js:page.js||'',activity:[],...(page.uiDesign ? {uiDesign:page.uiDesign} : {})};
   }
   async function createHomePage(name,parentId=null,page=STUDIO_TEMPLATES.blank) {
     if(fileBusy)return;fileBusy=true;
@@ -290,7 +320,7 @@
   function requestContext() {
     const items = topLevelSelection(selected());
     if (mode === 'selection' && !items.length) throw new Error('请先在画布或图层中选择元素。');
-    return { mode: mode === 'selection' ? 'selection' : 'page', ...(mode === 'current' ? { currentPage: getPage() } : {}), prompt: $('#prompt').value.trim(), selection: items.map(component => {
+    return { mode: mode === 'selection' ? 'selection' : 'page', ...(mode === 'current' ? { currentPage: { ...getPage(), ...(uiDesign ? {css:editor.getCss()} : {}) } } : {}), ...(uiDesign ? { uiContract: STUDIO_CONTRACTS.screens[uiDesign.screenId] } : {}), prompt: $('#prompt').value.trim(), selection: items.map(component => {
       const el = component.getEl(); const computed = el ? el.ownerDocument.defaultView.getComputedStyle(el) : null;
       const computedStyles = {}; ['display', 'color', 'background-color', 'font-size', 'padding', 'margin', 'border-radius', 'gap'].forEach(key => { if (computed) computedStyles[key] = computed.getPropertyValue(key); });
       return { id: component.getId(), tag: component.get('tagName'), html: component.toHTML(), styles: component.getStyle(), computedStyles };
@@ -350,6 +380,7 @@
   }
   function setMode(next) {
     if (busy) return;
+    if (uiDesign && next === 'page') next = 'current';
     mode = next; ['selection', 'current', 'page'].forEach(value => $('#scope-' + value).classList.toggle('active', mode === value));
     $('#scope-hint').textContent = mode === 'page' ? '生成新页面并替换当前内容，应用前可审阅。' : mode === 'current' ? '发送当前整页 HTML/CSS/JS，保留未要求修改的内容。' : '只修改选中的元素；父子同时选中时，以父级为范围。';
     $('#prompt').placeholder = mode === 'page' ? '例如：生成一个带分类切换的咖啡店菜单页面' : mode === 'current' ? '例如：保留布局，改成深色主题并增加导航交互' : '例如：圆角 24px，内边距 32px，添加阴影'; setBusy(false);
@@ -423,19 +454,20 @@
   }
   function deleteElements() {
     const items = topLevelSelection(selected()); if (!items.length) return;
-    transaction(() => { editor.select(); items.forEach(c => c.remove()); }); status('已删除 ' + items.length + ' 个元素，可撤销。');
+    try { transaction(() => { editor.select(); items.forEach(c => c.remove()); }); status('已删除 ' + items.length + ' 个元素，可撤销。'); }
+    catch (error) { status(error.message, true); }
   }
   function duplicateElements() {
     const items = topLevelSelection(selected()); if (!items.length) return;
-    const copies = []; transaction(() => {
+    try { const copies = []; transaction(() => {
       for (const item of items) { const copy = item.clone(); item.parent().components().add(copy, { at: item.index() + 1 }); copies.push(copy); }
       editor.select(copies);
-    }); revealSelection(); status('已复制选中元素，可撤销。');
+    }); revealSelection(); status('已复制选中元素，可撤销。'); } catch (error) { status(error.message, true); }
   }
   function moveElements(direction) {
     let items = topLevelSelection(selected()); if (direction > 0) items = items.reverse();
-    transaction(() => { for (const item of items) { const parent = item.parent(); const target = item.index() + direction; if (target >= 0 && target < parent.components().length) item.move(parent, { at: target + (direction > 0 ? 1 : 0) }); } });
-    revealSelection(); status('已调整元素顺序。');
+    try { transaction(() => { for (const item of items) { const parent = item.parent(); const target = item.index() + direction; if (target >= 0 && target < parent.components().length) item.move(parent, { at: target + (direction > 0 ? 1 : 0) }); } });
+    revealSelection(); status('已调整元素顺序。'); } catch (error) { status(error.message, true); }
   }
   async function insertElement(type) {
     try {
@@ -541,7 +573,7 @@
   $('#recovery-restore').onclick = async () => { try { const result = await call(window.studio.recover(true)); loadDocument(result, true); $('#recovery-dialog').close(); status('草稿已恢复，请保存工程。'); } catch (error) { status(error.message, true); } };
   $('#recovery-discard').onclick = async () => { try { await call(window.studio.recover(false)); sessionReady = true; $('#recovery-dialog').close(); } catch (error) { status(error.message, true); } };
   $('#code-open').onclick = () => {
-    const page = getPage(); $('#code-html').value = page.html; $('#code-css').value = page.css; $('#code-js').value = page.js; $('#code-error').textContent = ''; $('#code-dialog').showModal();
+    const page = getPage(); $('#code-html').value = page.html; $('#code-css').value = uiDesign ? editor.getCss() : page.css; $('#code-js').value = page.js; $('#code-error').textContent = ''; $('#code-dialog').showModal();
   };
   document.querySelectorAll('[data-code-tab]').forEach(button => { button.onclick = () => {
     document.querySelectorAll('[data-code-tab]').forEach(item => item.classList.toggle('active', item === button));
@@ -583,8 +615,19 @@
     documentState = result.document; savedSnapshot = JSON.stringify(result.project); refreshRecent(result.recent); updateFileState();
   });
   $('#back-home').onclick=goHome;
+  document.querySelectorAll('[data-design-screen]').forEach(button => { button.onclick = async () => {
+    if (fileBusy) return;
+    button.disabled = true; $('#design-error').textContent = '';
+    try { const source = await call(window.studio.designSource(button.dataset.designScreen)); await createHomePage(source.name, null, source); $('#design-dialog').close(); status('界面设计已加入首页。可点选、修改样式和布局；完成后点击“导出给 agent”。'); }
+    catch (error) { $('#design-error').textContent = error.message; } finally { button.disabled = false; }
+  }; });
+  $('#design-check').onclick = () => { try { assertDesign(); status('检查通过：行为节点、绑定标记与动态插槽完整。'); } catch (error) { status(error.message, true); } };
+  $('#design-handoff').onclick = async () => {
+    try { assertDesign(); const file = await call(window.studio.designExport({ uiDesign, html: editor.getHtml(), css: editor.getCss() })); if (file) showReport('设计包已导出', [file, '设计包包含 HTML、CSS、自包含预览、源码指纹和 agent 接入说明。', '把设计包与当前源码交给 agent，先检查差异，再接入模板、实现新增行为并构建下一版。当前运行版本不会自动改变。']); }
+    catch (error) { status(error.message, true); }
+  };
   editor.on('component:selected component:deselected', refreshSelection);
-  editor.on('canvas:frame:load', installPicking);
+  editor.on('canvas:frame:load', () => { installPicking(); setupDesign(); });
   editor.on('update', () => {
     if (suspended) return;
     clearTimeout(historyTimer); historyTimer = setTimeout(record, 180);
@@ -598,6 +641,7 @@
       if (session.recovery) { $('#recovery-info').textContent = (session.recovery.project?.name || '未命名页面') + ' · ' + new Date(session.recovery.time).toLocaleString(); $('#recovery-dialog').showModal(); }
       else sessionReady = true;
       await window.studioHome.init({
+        design:()=>{ $('#design-error').textContent = ''; $('#design-dialog').showModal(); },
         create:createHomePage,open:openHomePage,openProject:()=>openFile(),importHtml:importHomePage,settings:()=>$('#settings-open').click(),
         demo:async()=>{if(fileBusy)return;fileBusy=true;try{const result=await call(window.studio.newProject(filePayload()));if(result){loadDocument({...result,page:{...STUDIO_SAMPLE,name:'示例页面'}});status('正在体验示例，保存工程后会加入首页。');}}finally{fileBusy=false;}}
       });

@@ -1,40 +1,5 @@
 (() => {
-  const $ = selector => document.querySelector(selector);
-  $('.version').textContent = '1.0';
-  const fileMenu = document.createElement('details'); fileMenu.className = 'file-menu';
-  fileMenu.innerHTML = '<summary>文件 ▾</summary><div><button id="new-project">新建页面</button><button id="import-html">导入 HTML</button><button id="save-as">工程另存为</button><div class="menu-divider"></div><strong>最近工程</strong><div id="recent-projects"></div><button id="help-open">使用帮助</button></div>';
-  $('nav').prepend(fileMenu);
-  $('.page-label').innerHTML = '<span class="page-icon">▤</span><div><input id="project-name" aria-label="工程名称" maxlength="100" value="我的页面"><small id="file-state">未保存到文件</small></div>';
-  $('.left-footer').innerHTML = '<span class="status-dot"></span><span id="autosave-state">本地编辑</span>';
-  $('.section-label').insertAdjacentHTML('afterend', '<input id="layer-search" class="layer-search" placeholder="搜索元素、文字或 ID" aria-label="搜索图层">');
-  $('.canvas-toolbar').insertAdjacentHTML('afterend', '<div class="edit-toolbar"><select id="insert-type" aria-label="插入组件"><option value="text">段落</option><option value="heading">标题</option><option value="button">按钮</option><option value="container">容器</option><option value="card">卡片</option><option value="columns">双列布局</option><option value="image">图片</option></select><button id="insert-element">＋ 插入</button><span class="toolbar-divider"></span><button id="duplicate">复制</button><button id="delete-element">删除</button><button id="move-up">上移</button><button id="move-down">下移</button><button id="code-open">HTML / CSS / JS</button></div>');
-  $('[data-device="Mobile"]').insertAdjacentHTML('beforebegin', '<button data-device="Tablet">平板</button>');
-  $('.canvas-label').textContent = '单页工程';
-  const aside = $('.ai-panel'); const pane = document.createElement('section'); pane.id = 'ai-pane';
-  while (aside.children.length > 1) pane.append(aside.children[1]);
-  aside.append(pane);
-  aside.querySelector('.panel-heading').insertAdjacentHTML('afterend', '<div class="side-tabs"><button id="tab-ai" class="active">✦ AI 助手</button><button id="tab-properties">属性编辑</button></div>');
-  $('#scope-page').textContent = '生成新页';
-  $('#scope-page').insertAdjacentHTML('beforebegin', '<button id="scope-current">修改整页</button>');
-  $('#apply').textContent = '✦ 生成修改方案';
-  $('#status').insertAdjacentHTML('afterend', '<section id="review" class="review" hidden><strong>待应用的修改</strong><div id="review-summary"></div><pre id="review-details"></pre><div class="button-row"><button id="review-apply" class="primary">应用修改</button><button id="review-discard">放弃</button></div></section><details class="activity"><summary>AI 修改记录</summary><div id="activity-list">暂无记录</div></details>');
-  $('.ai-intro').innerHTML = '<span class="eyebrow">MAKE IT YOURS</span><h1>选中，然后描述。</h1><p>先查看修改方案，再应用到页面。</p>';
-  $('.ai-bottom').innerHTML = '<strong>每一步都能回退</strong><p>自动草稿保护未保存的工作。<br>工程用于继续编辑，HTML 用于发布。</p>';
-  const inspector = document.createElement('section'); inspector.id = 'inspector'; inspector.hidden = true;
-  inspector.innerHTML = '<p id="inspector-hint" class="scope-hint">先选择一个或多个元素。</p><form id="properties-form"><label>文字内容 <small>修改后替换该元素的全部内部内容</small><textarea id="prop-text" rows="2" placeholder="选择单个元素后编辑"></textarea></label><div class="property-grid" id="style-fields"></div><label>链接地址<input id="prop-href" placeholder="https://… 或 #锚点"></label><label>图片地址<input id="prop-src" placeholder="https://… 或导入本地图片"></label><button type="button" id="image-import">导入本地图片</button><label>提示文字 / 图片描述<input id="prop-title"></label><button id="properties-apply" type="submit" class="primary">应用属性</button><p class="field-hint">多选时仅修改你编辑过的样式字段；清空字段会移除该元素的样式覆盖。</p></form>';
-  aside.append(inspector);
-  const fields = [['color','文字颜色'],['background-color','背景颜色'],['font-size','字号'],['font-weight','字重'],['line-height','行高'],['border-radius','圆角'],['padding','内边距'],['margin','外边距'],['width','宽度'],['height','高度'],['gap','子项间距'],['border','边框'],['display','布局方式'],['flex-direction','排列方向'],['align-items','交叉轴对齐'],['justify-content','主轴对齐']];
-  for (const [property, name] of fields) {
-    const label = document.createElement('label'); label.textContent = name;
-    const input = document.createElement('input'); input.dataset.style = property; input.id = 'style-' + property; input.placeholder = '未设置 / 多值';
-    if (property === 'display') input.setAttribute('list', 'display-options');
-    label.append(input); $('#style-fields').append(label);
-  }
-  inspector.insertAdjacentHTML('beforeend', '<datalist id="display-options"><option value="block"><option value="flex"><option value="grid"><option value="inline-block"><option value="none"></datalist>');
-  $('#clear-key').closest('label').insertAdjacentHTML('beforebegin', '<label class="check-row compact"><input id="remember-key" type="checkbox"><span>使用系统加密记住 API Key</span></label><div class="property-grid"><label>超时（秒）<input id="timeout-seconds" type="number" min="10" max="300" value="120"></label><label>最大输出 tokens<input id="max-tokens" type="number" min="256" max="64000" value="8192"></label></div>');
-  $('#settings-form .dialog-footer').insertAdjacentHTML('beforebegin', '<button type="button" id="test-connection">保存配置并测试连接</button><p id="connection-state" class="field-hint"></p>');
-  $('#max-tokens').min = '0'; $('#max-tokens').value = '0'; $('#max-tokens').title = '0 表示使用服务端默认限制，不发送 max_tokens 参数';
-  $('#max-tokens').parentElement.firstChild.textContent = '输出 tokens（0 默认）';
-  document.body.insertAdjacentHTML('beforeend', '<div id="node-tools" class="node-tools" hidden><button id="node-ai">✦ AI 修改</button><button id="node-properties">属性</button></div><dialog id="node-dialog"><div class="dialog-heading"><h2 id="node-dialog-title">修改选中元素</h2><button data-close="node-dialog" class="quiet">✕</button></div><textarea id="node-prompt" rows="4" placeholder="描述你想要的改变"></textarea><div class="dialog-footer"><span>支持同时修改多个选中元素</span><button id="node-submit" class="primary">生成修改方案</button></div></dialog><dialog id="new-dialog"><div class="dialog-heading"><h2>从这里开始</h2><button data-close="new-dialog" class="quiet">✕</button></div><p class="scope-hint">一个工程一个页面，可随时使用 AI 扩展。</p><div class="template-grid"><button data-template="blank"><strong>空白画布</strong><small>从基础结构开始</small></button><button data-template="sample"><strong>品牌展示页</strong><small>内置完整交互样例</small></button><button data-template="portfolio"><strong>个人作品集</strong><small>简洁、响应式布局</small></button></div></dialog><dialog id="recovery-dialog"><h2>找到了未保存的工作</h2><p id="recovery-info"></p><p class="field-hint">恢复自动草稿后，请保存为工程文件。</p><div class="dialog-footer"><button id="recovery-discard">放弃草稿</button><button id="recovery-restore" class="primary">恢复继续编辑</button></div></dialog><dialog id="code-dialog" class="wide-dialog"><div class="dialog-heading"><h2>页面代码</h2><button data-close="code-dialog" class="quiet">✕</button></div><div class="scope-tabs"><button data-code-tab="html" class="active">HTML</button><button data-code-tab="css">CSS</button><button data-code-tab="js">JavaScript</button></div><textarea id="code-html" class="code-editor" spellcheck="false"></textarea><textarea id="code-css" class="code-editor" spellcheck="false" hidden></textarea><textarea id="code-js" class="code-editor" spellcheck="false" hidden></textarea><p id="code-error" class="error"></p><div class="dialog-footer"><span>修改可撤销；脚本仅在预览或导出页面运行。</span><button id="code-apply" class="primary">应用代码</button></div></dialog><dialog id="report-dialog"><div class="dialog-heading"><h2 id="report-title">导入报告</h2><button data-close="report-dialog" class="quiet">✕</button></div><div id="report-content"></div></dialog>');
-  document.querySelectorAll('[data-close]').forEach(button => button.onclick = () => $('#' + button.dataset.close).close());
+  'use strict';
+  document.body.insertAdjacentHTML('afterbegin', STUDIO_VIEWS.workspace + STUDIO_VIEWS.settings + STUDIO_VIEWS.dialogs + STUDIO_VIEWS.home);
+  document.querySelectorAll('[data-close]').forEach(button => button.onclick = () => document.getElementById(button.dataset.close).close());
 })();

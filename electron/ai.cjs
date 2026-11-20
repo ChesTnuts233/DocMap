@@ -20,6 +20,7 @@ const SYSTEM = [
   '允许的 attributes 为 title/alt/placeholder/href/src/target/rel/role/aria-*/data-*。',
   'page 模式生成新页面，格式：{"summary":"中文简述","page":{"html":"body内部HTML","css":"完整CSS","js":"可选原生JavaScript"}}。',
   '如果提供 currentPage，则按提示词修改现有整页，保留未要求改变的内容和交互；不要随意重建。',
+  '如果提供 uiContract，当前内容是编辑器自身的静态界面模板。保留 required 节点的 id/tag/attributes、hooks、selectors 和 slots。所有 data-ui-slot 动态容器必须为空；只修改外观与布局，不添加 JS、脚本、事件或嵌套编辑器。基础样式由宿主提供，css 仅返回覆盖规则。新增交互需求交给后续开发 agent。',
   '仅使用 HTML/CSS/原生JavaScript，无 React、npm、后端、数据库、外部脚本或 CDN。页面响应式，优先 CSS 和内联 SVG。',
   'html 不包含 html/head/body/style/script 标签；样式放 css，交互放 js。JS 使用 document 事件委托和 data-action 标记，不依赖节点序号。脚本只在独立预览和导出页面执行。'
 ].join('\n');

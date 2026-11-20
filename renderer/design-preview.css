@@ -1,0 +1,8 @@
+/* 仅注入设计画布和设计预览，不进入正式界面样式。 */
+body[data-ui-design] { overflow:auto; min-width:320px; }
+body[data-ui-design] [data-ui-slot] { outline:2px dashed #647fbe; outline-offset:-3px; min-height:38px; position:relative; }
+body[data-ui-design] [data-ui-slot]:not(select)::before { content:'动态插槽 · ' attr(data-ui-slot); display:block; padding:12px; font:13px/1.6 system-ui; color:#45619d; background:#edf2fc; pointer-events:none; }
+body[data-ui-design] #editor { min-height:380px; }
+body[data-ui-design] #home-board { width:100%; min-height:320px; transform:none; }
+body[data-ui-design=settings] #settings-dialog { display:block; position:relative; margin:30px auto; max-width:calc(100% - 32px); }
+body[data-ui-design=home] #home { min-height:760px; }

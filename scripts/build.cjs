@@ -1,4 +1,5 @@
 const path = require('node:path');
+require('./build-views.cjs').buildViews();
 const { buildPlan } = require('./build-plan.cjs');
 const plan = buildPlan(process.argv.slice(2));
 if (plan.platform === 'darwin' && process.platform !== 'darwin') {

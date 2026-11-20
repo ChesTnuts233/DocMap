@@ -1,0 +1,7 @@
+#design-bar { padding:9px 12px; border-bottom:1px solid #cbd6ed; background:#edf2fc; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+#design-bar[hidden] { display:none; }
+#design-state { flex:1; font-size:12px; color:#3b5787; }
+#design-dialog { max-width:560px; }
+.design-choices { display:grid; gap:12px; padding:18px 0; }
+.design-choices button { text-align:left; padding:16px; }
+.design-choices small { display:block; font-size:12px; margin-top:6px; color:#64748b; }
