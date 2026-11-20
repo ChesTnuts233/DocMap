@@ -1,19 +1,21 @@
-# HTML Studio 1.2 · 思维导图首页（Windows）
+# HTML Studio 1.3 · 页面交互关系图（Windows）
+
+新增“元素点击 → 目标页面”的连接：在编辑器选中按钮点击“连接页面”，或在首页选择已保存页面中的元素。首页切换“交互关系图”查看出口，点击连线修改。支持多出口、返回、循环，预览关联页面并导出为一个可独立打开的 HTML。完整操作和行为边界见 docs/INTERACTIONS.md。
 
 启动后以思维导图管理所有页面：新建、导入 HTML、搜索、调整父子层级，点击节点进入现有编辑器。修改后可保存并返回首页，页面和层级在重启后保留。使用和数据位置见 docs/HOMEPAGE.md。
 
-本次 1.2 安装包属于 Windows 分支；Mac 最新 1.1.3 的模型列表、钥匙串修复等需保留后再合并首页改动，当前尚未完成 Mac 合并/构建。不要用本源码包直接覆盖 Mac 最新工程。
+本次 1.3 安装包属于 Windows 分支；Mac 最新 1.1.3 的模型列表、钥匙串修复等需保留后再合并首页与交互图改动，当前尚未完成 Mac 合并/构建。不要用本源码包直接覆盖 Mac 最新工程。
 
 本地、单用户的 AI HTML 编辑器，基于 Electron + GrapesJS 开源核心。1.1 增加 macOS（Apple Silicon / Intel）适配与构建入口；Mac 安装包和实机验证需在 macOS 完成，详见 docs/MACOS.md。生成的页面只有 HTML、CSS、原生 JavaScript，不包含业务后端或编辑器运行时。
 
 ## 安装和启动
 
-Windows 1.0 已交付文件位于 release（保留原版）：
+Windows 1.3 交付文件位于 release（旧版安装包保留）：
 
-- HTML-Studio-Setup-1.0.0-x64.exe：Windows x64 安装程序，可选择安装目录，安装后从开始菜单或桌面启动。
+- HTML-Studio-Setup-1.3.0-x64.exe：Windows x64 安装程序，可选择安装目录，安装后从开始菜单或桌面启动。
 - win-unpacked/HTML Studio.exe：免安装测试程序，需保留整个 win-unpacked 文件夹。
-- HTML-Studio-Source-1.0.0.zip：源码、锁定依赖清单、测试、软件设计和使用文档；不含 node_modules，需要先安装依赖。
-- SHA256SUMS.txt：安装包和源码包的 SHA-256 校验值。
+- HTML-Studio-Source-1.3.0.zip：源码、锁定依赖清单、测试、软件设计和使用文档；不含 node_modules，需要先安装依赖。
+- SHA256SUMS-1.3.0.txt：安装包和源码包的 SHA-256 校验值。
 
 安装后的软件无需 Node.js。安装包未配置代码签名证书，Windows 可能显示未知发布者；发布给更多用户前可补充签名。卸载保留个人配置与恢复数据，不会删除用户自行保存的工程。
 

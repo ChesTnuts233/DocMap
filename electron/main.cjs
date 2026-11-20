@@ -5,6 +5,7 @@ const crypto = require('node:crypto');
 const { pathToFileURL } = require('node:url');
 const { runAI, normalizeEndpoint } = require('./ai.cjs');
 const { buildHtml } = require('./export.cjs');
+const { buildLinkedHtml } = require('./interaction.cjs');
 const { atomicWrite, validateProject, readProject, fingerprint, Store } = require('./storage.cjs');
 const { importHtml } = require('./html.cjs');
 const vm = require('node:vm');
@@ -60,11 +61,30 @@ async function loadConfig() {
 }
 function installHandlers() {
   handle('library:list', () => library.list());
+  handle('library:links', () => library.links());
+  handle('library:project', async id => {
+    const node=await library.find(id);
+    try {return (await readProject(node.path)).project;}
+    catch(error){throw new Error('无法读取“'+node.name+'”：'+error.message);}
+  });
+  handle('library:connect', input => library.connect(input));
+  handle('library:disconnect', id => library.disconnect(id));
+  handle('library:publish', async input => {
+    if(!input||!Array.isArray(input.pages))throw new Error('导出页面无效。');
+    const nodes=await library.list(),ids=new Set(input.pages.map(p=>p.id));
+    if(input.pages.some(p=>!nodes.some(n=>n.id===p.id)))throw new Error('页面目录已变化，请重新导出。');
+    const links=(await library.links()).filter(link=>ids.has(link.sourceId));
+    const html=buildLinkedHtml({pages:input.pages,entryId:input.entryId,links});
+    if(input.preview)return openPreview(html,'页面交互');
+    const result=await dialog.showSaveDialog(mainWindow,{title:'导出关联页面（单个 HTML）',defaultPath:'交互页面.html',filters:[{name:'HTML',extensions:['html']}]});
+    if(result.canceled||!result.filePath)return null;
+    await atomicWrite(result.filePath,html);return result.filePath;
+  });
   handle('library:rename', input => library.rename(input.id,input.name));
   handle('library:move', input => library.move(input.id,input.parentId));
   handle('library:remove', async input => {
     const node=await library.find(input.id);
-    const {response}=await dialog.showMessageBox(mainWindow,{type:'question',title:'从首页移除页面？',message:'移除“'+node.name+'”？',detail:'只从思维导图移除，不删除工程文件。子页面将移到当前页面的上一级。',buttons:['取消','移除'],defaultId:0,cancelId:0});
+    const {response}=await dialog.showMessageBox(mainWindow,{type:'question',title:'从首页移除页面？',message:'移除“'+node.name+'”？',detail:'不删除工程文件。子页面将移到上一级；与此页面有关的交互连接会一起移除。',buttons:['取消','移除'],defaultId:0,cancelId:0});
     return response===1 ? library.remove(input.id) : false;
   });
   handle('library:home', async payload => {
@@ -176,9 +196,13 @@ function installHandlers() {
     await atomicWrite(result.filePath, html); return result.filePath;
   });
   handle('page:preview', async page => {
-    const html = buildHtml(page, true); const file = path.join(app.getPath('temp'), 'html-studio-' + crypto.randomUUID() + '.html');
+    return openPreview(buildHtml(page, true),page.name);
+  });
+}
+async function openPreview(html,name) {
+    const file = path.join(app.getPath('temp'), 'html-studio-' + crypto.randomUUID() + '.html');
     await fs.writeFile(file, html, 'utf8');
-    const win = new BrowserWindow({ title: (page.name || '页面') + ' · 预览', width: 1120, height: 800, show: !process.env.STUDIO_TEST_USER_DATA, autoHideMenuBar: true, webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true, partition: 'studio-preview' } });
+    const win = new BrowserWindow({ title: (name || '页面') + ' · 预览', width: 1120, height: 800, show: !process.env.STUDIO_TEST_USER_DATA, autoHideMenuBar: true, webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true, partition: 'studio-preview' } });
     previews.add(win);
     if (!previewSessionReady) { win.webContents.session.on('will-download', event => event.preventDefault()); previewSessionReady = true; }
     win.webContents.session.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
@@ -186,7 +210,6 @@ function installHandlers() {
     win.webContents.on('will-navigate', (event, url) => { if (!url.startsWith(pathToFileURL(file).href + '#') && url !== pathToFileURL(file).href) event.preventDefault(); });
     win.on('closed', () => { previews.delete(win); fs.unlink(file).catch(() => {}); });
     await win.loadFile(file); return true;
-  });
 }
 async function createMainWindow() {
     forceClose = false; closePending = false; nextDocument();

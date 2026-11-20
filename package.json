@@ -1,6 +1,6 @@
 {
   "name": "canvas-html-studio",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "description": "本地 AI HTML 可视化编辑器",
   "author": "HTML Studio",
@@ -16,6 +16,7 @@
     "test:workflows": "node tests/workflows.e2e.cjs",
     "test:desktop": "node tests/desktop.e2e.cjs",
     "test:homepage": "node tests/homepage.e2e.cjs",
+    "test:interaction": "node tests/interaction.e2e.cjs",
     "test:packaged": "node scripts/test-packaged.cjs",
     "build:win": "node scripts/build.cjs --win",
     "icons": "node scripts/icon.cjs",

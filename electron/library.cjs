@@ -10,6 +10,14 @@ class PageLibrary {
     const ids=new Set();const paths=new Set();
     for(const node of value.nodes){if(typeof node.id!=='string'||ids.has(node.id)||typeof node.name!=='string'||typeof node.path!=='string'||!path.isAbsolute(node.path)||paths.has(this.pathKey(node.path)))throw new Error('页面目录包含无效或重复节点。');ids.add(node.id);paths.add(this.pathKey(node.path));}
     for(const node of value.nodes){let current=node;const seen=new Set([node.id]);while(current.parentId){if(seen.has(current.parentId)||!ids.has(current.parentId))throw new Error('页面目录层级无效。');seen.add(current.parentId);current=value.nodes.find(n=>n.id===current.parentId);}}
+    value.links ??= [];
+    const linkIds=new Set(),sources=new Set();
+    if(!Array.isArray(value.links)||value.links.length>10000)throw new Error('页面交互关系格式无效。');
+    for(const link of value.links){
+      const key=JSON.stringify([link.sourceId,link.elementId]);
+      if(typeof link.id!=='string'||linkIds.has(link.id)||!ids.has(link.sourceId)||!ids.has(link.targetId)||typeof link.elementId!=='string'||!link.elementId.trim()||link.elementId.length>200||typeof link.label!=='string'||link.label.length>100||sources.has(key))throw new Error('页面交互关系包含无效或重复连接。');
+      linkIds.add(link.id);sources.add(key);
+    }
     return value;
   }
   pathKey(file){const normalized=path.resolve(file);return process.platform==='win32'?normalized.toLowerCase():normalized;}
@@ -33,7 +41,20 @@ class PageLibrary {
     while(current){if(current===id)throw new Error('不能将页面移入自己或自己的子页面。');const parent=value.nodes.find(n=>n.id===current);if(!parent)throw new Error('上级页面已不存在。');current=parent.parentId;}
     node.parentId=parentId||null;return {...node};
   });}
-  remove(id){return this.mutate(value=>{const node=value.nodes.find(n=>n.id===id);if(!node)throw new Error('页面已不存在。');for(const child of value.nodes)if(child.parentId===id)child.parentId=node.parentId;value.nodes=value.nodes.filter(n=>n.id!==id);return true;});}
+  remove(id){return this.mutate(value=>{const node=value.nodes.find(n=>n.id===id);if(!node)throw new Error('页面已不存在。');for(const child of value.nodes)if(child.parentId===id)child.parentId=node.parentId;value.nodes=value.nodes.filter(n=>n.id!==id);value.links=(value.links||[]).filter(link=>link.sourceId!==id&&link.targetId!==id);return true;});}
+  async links(){await this.queue.catch(()=>{});return (await this.read()).links||[];}
+  connect(input){return this.mutate(value=>{
+    if(!input||!value.nodes.some(n=>n.id===input.sourceId)||!value.nodes.some(n=>n.id===input.targetId))throw new Error('请选择有效的起点和目标页面。');
+    if(typeof input.elementId!=='string'||!input.elementId.trim()||input.elementId.length>200)throw new Error('请选择带唯一 ID 的触发元素。');
+    if(typeof input.label!=='string'||!input.label.trim()||input.label.length>100)throw new Error('请填写 1–100 字的交互名称。');
+    value.links ||= [];
+    let link=input.id?value.links.find(item=>item.id===input.id):value.links.find(item=>item.sourceId===input.sourceId&&item.elementId===input.elementId);
+    if(input.id&&(!link||link.sourceId!==input.sourceId))throw new Error('连接已变化，请重新打开。');
+    if(value.links.some(item=>item!==link&&item.sourceId===input.sourceId&&item.elementId===input.elementId))throw new Error('此元素已有连接，请先编辑或删除原连接。');
+    if(!link){if(value.links.length>=10000)throw new Error('交互关系数量已达上限。');link={id:crypto.randomUUID()};value.links.push(link);}
+    Object.assign(link,{sourceId:input.sourceId,targetId:input.targetId,elementId:input.elementId,label:input.label.trim()});return {...link};
+  });}
+  disconnect(id){return this.mutate(value=>{value.links=(value.links||[]).filter(link=>link.id!==id);return true;});}
   async find(id){await this.queue.catch(()=>{});const node=(await this.read()).nodes.find(n=>n.id===id);if(!node)throw new Error('页面不在目录中。');return node;}
   async migrateRecent(recent){if(await fs.stat(this.file).then(()=>true).catch(()=>false))return;for(const item of recent){if(typeof item.path==='string'&&path.isAbsolute(item.path))await this.register(item.path,item.name);}if(!recent.length)await this.mutate(()=>true);}
 }

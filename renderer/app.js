@@ -21,6 +21,7 @@
   let fileBusy = false;
   let changedFields = new Set();
   let homeActive = true;
+  const connectButton=document.createElement('button');connectButton.id='connect-page';connectButton.textContent='连接页面';connectButton.title='将选中元素的点击连接到另一个页面';$('#parent').after(connectButton);
   const editor = grapesjs.init({
     container: '#editor', height: '100%', width: 'auto', storageManager: false,
     panels: { defaults: [] }, telemetry: false, allowScripts: false, cssIcons: '',
@@ -63,6 +64,7 @@
   }
   function refreshSelection() {
     const items = selected();
+    connectButton.disabled=items.length!==1;
     $('#selection-count').textContent = items.length ? '已选择 ' + items.length + ' 个元素' : '未选择元素';
     const list = $('#selected');
     list.replaceChildren();
@@ -484,6 +486,28 @@
   $('#layer-search').oninput = refreshTree;
   $('#tab-ai').onclick = () => showTab('ai'); $('#tab-properties').onclick = () => showTab('properties');
   $('#node-ai').onclick = openNodeDialog; $('#node-properties').onclick = () => showTab('properties');
+  connectButton.onclick=async()=>{
+    try{
+      if(busy||fileBusy)throw new Error('请等待当前修改或文件操作完成后再连接页面。');
+      const items=selected();if(items.length!==1)throw new Error('请只选中一个触发元素。');
+      const component=items[0],capturedId=documentState.id;
+      const elementId=String(component.getAttributes().id||'link-'+crypto.randomUUID());
+      const nodes=await call(window.studio.libraryList());
+      const source=nodes.find(n=>n.path===documentState.path);
+      const existing=(await call(window.studio.libraryLinks())).find(l=>l.sourceId===source?.id&&l.elementId===elementId);
+      await window.studioRelations.openEditor({...existing,sourceId:source?.id,sourceName:project().name,elementId,element:{id:elementId,label:label(component).name+' · #'+elementId},label:existing?.label||label(component).name,
+        beforeSave:async()=>{
+          if(documentState.id!==capturedId||busy||fileBusy)throw new Error('当前页面已变化，请重新选择元素。');
+          let collisions=0;walk(c=>{if(c!==component&&c.getAttributes().id===elementId)collisions++;});
+          if(collisions)throw new Error('元素 ID 重复，请先在属性面板设置唯一 ID。');
+          if(component.getAttributes().id!==elementId)transaction(()=>component.addAttributes({id:elementId}));
+          await saveFile();
+          if(!documentState.path||dirty())throw new Error('请先成功保存当前页面，再保存连接。');
+          const saved=(await call(window.studio.libraryList())).find(n=>n.path===documentState.path);
+          if(!saved)throw new Error('当前工程尚未加入页面目录。');return saved.id;
+        },onSaved:()=>status('点击连接已保存。返回首页可查看关系图、预览或导出关联页面。')});
+    }catch(error){status(error.message,true);}
+  };
   $('#node-submit').onclick = () => { $('#prompt').value = $('#node-prompt').value; $('#node-dialog').close(); setMode('selection'); showTab('ai'); applyAI(); };
   $('#review-apply').onclick = applyPending; $('#review-discard').onclick = () => { discardPending(); status('已放弃修改方案，页面未变。'); };
   $('#properties-form').onsubmit = applyProperties;
