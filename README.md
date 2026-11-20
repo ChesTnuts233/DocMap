@@ -1,4 +1,8 @@
-# HTML Studio 1.3 · 页面交互关系图（Windows）
+# HTML Studio 1.4 · 在 Editor 中设计 Editor（Windows）
+
+首页新增 **设计 Editor 界面**，可把真实的工作台、节点图首页、模型设置作为设计节点打开。支持点选、多选、AI 与手工修改，保留动态画布插槽；保存后继续编辑，或导出 .studio-ui.json 交给 agent 接入真正的新版本。完整操作、模板映射与接入命令见 [Editor 界面设计工作流](docs/EDITOR-UI-DESIGN.md)。
+
+1.4 安装包：release/HTML-Studio-Setup-1.4.0-x64.exe；验收说明见 docs/ACCEPTANCE-1.4.0.md。下面保留 1.3 的交互图与通用使用说明。1.3 架构 HTML 是该版本的历史快照，其中“自编辑尚未实现”的描述已由本次三个界面设计入口推进，仍不支持自动改写正在运行的安装包。
 
 [技术架构与自编辑工作台方案（单文件 HTML）](docs/HTML-Studio-Architecture-1.3.0.html)：可以直接导入 Editor 阅读和编辑。区分当前实现与未来的自身界面设计、源码回写方案；本文件不会自动修改编辑器前端。文档兼容性检查：node tests/architecture.e2e.cjs（默认使用本机 Windows 打包应用，其他平台通过 STUDIO_EXECUTABLE 指定实际程序）。
 

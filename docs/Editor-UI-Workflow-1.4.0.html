@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>用 Editor 设计下一版 Editor</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f0;color:#24392e;font-family:system-ui,"Microsoft YaHei",sans-serif;line-height:1.7}main{max-width:1080px;margin:auto;padding:clamp(22px,5vw,64px)}.eyebrow{font-size:12px;letter-spacing:2px;color:#5b735f}h1{font-size:clamp(34px,6vw,64px);line-height:1.12;letter-spacing:-2px;max-width:850px;margin:22px 0}h2{font-size:25px;margin-top:44px}h3{margin:0 0 9px;font-size:19px}p{max-width:780px;color:#5d6c5e}.lead{font-size:19px}.route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:36px 0}.step{padding:22px;background:white;border:1px solid #dce3d8;border-radius:18px;min-width:0}.number{font-size:12px;color:#77916a;margin-bottom:18px}.step p{font-size:14px;margin-bottom:0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:22px}.panel{background:white;border:1px solid #dce3d8;border-radius:20px;padding:26px}.slot{border:2px dashed #6684bd;background:#f2f5fc;border-radius:12px;padding:28px;text-align:center;color:#48648f;margin:20px 0}.tag{display:inline-block;border:1px solid #c9d4c2;border-radius:30px;padding:4px 12px;font-size:12px}code{font-family:Consolas,monospace;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef2e8;padding:20px;border-radius:12px;font-size:13px}li{margin:9px 0}footer{border-top:1px solid #dce3d8;margin-top:50px;padding-top:20px;color:#6f7f6b;font-size:13px}@media(max-width:760px){.route,.pair{grid-template-columns:1fr}.step{min-height:0}h1{letter-spacing:-1px}}@media(prefers-color-scheme:dark){body{background:#18251f;color:#e7efe5}.panel,.step{background:#203027;border-color:#415046}p,footer{color:#b8c8b7}.eyebrow,.number{color:#a6bc97}pre{background:#28392d}.slot{background:#24344c;color:#bfceed;border-color:#829fce}.tag{border-color:#61745b}}
+</style></head><body><main>
+<div class="eyebrow">HTML STUDIO 1.4 · 可编辑说明页</div><h1>用今天的 Editor，<br>设计下一版 Editor。</h1>
+<p class="lead">把真实界面变成节点图里的设计工程。你负责设计意图，Editor 保存模板，agent 将设计接入源码并完成新版。</p>
+<span class="tag">模板与逻辑分离</span> <span class="tag">受保护画布插槽</span> <span class="tag">设计包交付</span>
+<section class="route" aria-label="四步工作流">
+<article class="step"><div class="number">01 → 创建设计</div><h3>从真实界面开始</h3><p>首页点击“设计 Editor 界面”，选择工作台、节点图首页或模型设置。设计会成为一个可重开的节点。</p></article>
+<article class="step"><div class="number">02 → 编辑与保存</div><h3>点选、描述、调整</h3><p>点选或多选，使用 AI、属性面板和 HTML/CSS 修改布局与样式。保存工程，下次继续。</p></article>
+<article class="step"><div class="number">03 → 导出设计</div><h3>交出可接入材料</h3><p>“检查插槽”后点击“导出给 agent”。一个设计包包含候选模板、覆盖样式、预览和来源指纹。</p></article>
+<article class="step"><div class="number">04 → 制作新版</div><h3>由 agent 接入</h3><p>核对差异、接入模板、实现新增行为，再测试和打包。新界面最终进入真正的软件版本。</p></article>
+</section>
+<section class="pair"><article class="panel"><h3>你能直接修改什么？</h3><ul><li>标题、提示语和界面文字。</li><li>工具栏、侧栏、AI 面板的布局与间距。</li><li>颜色、字号、圆角和其他 CSS 样式。</li><li>新增静态设计元素，作为 agent 的开发依据。</li></ul></article><article class="panel"><h3>插槽把动态逻辑留在原处</h3><div class="slot">动态插槽 · canvas<br><small>正式运行时由 GrapesJS 挂载</small></div><p>可以改外观和尺寸；不能删除、复制或填入子内容。页面图、图层、选择列表同样由控制器生成。</p></article></section>
+<h2>三种产物，各司其职</h2><div class="pair"><article class="panel"><h3>继续设计与展示</h3><p><strong>.studio.json</strong> 是可继续编辑的工程。<strong>.html</strong> 是静态设计预览，适合直接打开或再次导入。</p></article><article class="panel"><h3>接入真正的新版本</h3><p><strong>.studio-ui.json</strong> 包含模板、CSS、previewHtml、来源版本和文件 SHA-256。它交给 agent，不会自动覆盖当前应用。</p></article></div>
+<h2>交给 agent 的接入顺序</h2><pre>node scripts/apply-ui-design.cjs "工作台.studio-ui.json" --check
+node scripts/apply-ui-design.cjs "工作台.studio-ui.json" --apply
+npm test
+npm run test:design
+npm run build:win
+npm run test:packaged</pre>
+<p>在对应源码副本或分支中执行。源码指纹变化时，先手工合并差异；不要修改指纹绕过冲突。新的按钮行为、快捷键和平台适配仍需 agent 实现与验证。</p>
+<h2>从 1.0 设计 1.1，到 1.4 设计 1.5</h2><p>版本号只是阶段。你可以先重排下一版工作台，再用节点关系描述页面之间的跳转，把设计包与交互示意一起交给 agent。软件升级发生在源码接入、测试和构建之后。</p>
+<footer>本页自包含，无外部资源或脚本，可直接导入 HTML Studio 编辑。对应 Windows 1.4.0；Mac 安装包需要在 Mac 分支合并与实测。静态预览不代表全部运行状态或新增功能已经实现。</footer>
+</main></body></html>
