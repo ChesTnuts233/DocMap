@@ -20,6 +20,7 @@
   let pendingResult = null;
   let fileBusy = false;
   let changedFields = new Set();
+  let homeActive = true;
   const editor = grapesjs.init({
     container: '#editor', height: '100%', width: 'auto', storageManager: false,
     panels: { defaults: [] }, telemetry: false, allowScripts: false, cssIcons: '',
@@ -173,7 +174,7 @@
   }
   function escapeHtml(text) { const element = document.createElement('div'); element.textContent = text; return element.innerHTML; }
   function getPage() { return { name: project().name, html: sanitizeHtml(editor.getHtml()), css: editor.getCss(), js: pageScript, bodyAttributes: editor.getWrapper().getAttributes() }; }
-  function dirty() { return snapshot() !== savedSnapshot; }
+  function dirty() { return !homeActive && snapshot() !== savedSnapshot; }
   function filePayload() { record(); return { docId: documentState.id, revision, project: project(), dirty: dirty() }; }
   function updateFileState() {
     const changed = dirty();
@@ -211,6 +212,7 @@
     } catch (error) { status(error.message, true); } finally { fileBusy = false; if (sessionReady && dirty()) { clearTimeout(autoTimer); autoTimer = setTimeout(autosave, 200); } }
   }
   function loadDocument(result, isDirty = false) {
+    homeActive = false; window.studioHome.hide();
     clearTimeout(autoTimer); clearTimeout(historyTimer); discardPending();
     documentState = result.document; revision = 0; sessionReady = false; suspended = true;
     editor.select();
@@ -227,13 +229,38 @@
     suspended = false; history = [snapshot()]; historyIndex = 0; savedSnapshot = isDirty ? '' : snapshot();
     sessionReady = true; refreshTree(); refreshActivity(); updateHistoryButtons(); documentChanged();
     if (result.recent) refreshRecent(result.recent);
+    requestAnimationFrame(() => editor.refresh());
+  }
+  function projectFromPage(page) {
+    const parsed=editor.Parser.parseHtml(sanitizeHtml(page.html));
+    return {format:'html-studio-v2',name:page.name||'新页面',data:{pages:[{component:{tagName:'body',attributes:page.bodyAttributes||{},components:parsed.html}}],styles:[...(parsed.css||[]),...editor.Parser.parseCss(page.css||'')]},js:page.js||'',activity:[]};
+  }
+  async function createHomePage(name,parentId=null,page=STUDIO_TEMPLATES.blank) {
+    if(fileBusy)return;fileBusy=true;
+    try { const result=await call(window.studio.libraryCreate({...filePayload(),newProject:projectFromPage({...page,name}),parentId}));if(result){loadDocument(result);status('页面已加入首页，修改后可继续保存。');} } finally { fileBusy=false; }
+  }
+  async function openHomePage(nodeId) {
+    if(fileBusy)return;fileBusy=true;
+    try { const result=await call(window.studio.libraryOpen({...filePayload(),nodeId}));if(result){loadDocument(result);status('页面已打开。');} } finally { fileBusy=false; }
+  }
+  async function importHomePage() {
+    if(fileBusy)return;fileBusy=true;let page;
+    try { page=await call(window.studio.libraryImport(filePayload())); } finally { fileBusy=false; }
+    if(page){await createHomePage(page.name,null,page);showReport('HTML 导入报告',['页面已加入首页，支持的资源已内嵌。',...page.warnings]);}
+  }
+  async function goHome() {
+    if(fileBusy||homeActive)return;fileBusy=true;clearTimeout(autoTimer);
+    try {
+      const result=await call(window.studio.libraryHome({...filePayload(),preserveRecovery:!sessionReady}));
+      if(result){if(busy){cancelled=true;window.studio.cancel().catch(()=>{});}clearTimeout(historyTimer);discardPending();documentState=result.document;revision=0;sessionReady=false;suspended=true;homeActive=true;await window.studioHome.show();document.title='我的页面 — HTML Studio';}
+    }catch(error){status(error.message,true);}finally{fileBusy=false;if(!homeActive&&sessionReady&&dirty())autoTimer=setTimeout(autosave,200);}
   }
   async function openFile(recentPath) {
     if (fileBusy) return; fileBusy = true;
     try {
       const result = await call(window.studio.openProject({ ...filePayload(), recentPath }));
       if (result) { loadDocument(result); status('工程已打开，可继续编辑。'); }
-    } catch (error) { status(error.message, true); } finally { fileBusy = false; }
+    } catch (error) { status(error.message, true); if(homeActive)window.studioHome.message(error.message,true); } finally { fileBusy = false; }
   }
   function refreshRecent(items = []) {
     $('#recent-projects').replaceChildren();
@@ -326,6 +353,7 @@
     $('#prompt').placeholder = mode === 'page' ? '例如：生成一个带分类切换的咖啡店菜单页面' : mode === 'current' ? '例如：保留布局，改成深色主题并增加导航交互' : '例如：圆角 24px，内边距 32px，添加阴影'; setBusy(false);
   }
   function shortcuts(event) {
+    if(homeActive)return;
     if (document.querySelector('dialog[open]')) return;
     if (event.key === 'Escape') { editor.select(); refreshSelection(); return; }
     const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName) || event.target.isContentEditable;
@@ -515,6 +543,7 @@
   ]); };
   window.studio.onMenu(action => {
     if (!documentState) return;
+    if(homeActive){if(document.querySelector('dialog[open]'))return;const routes={'new-project':'home-new','import-html':'home-import','open-project':'home-open','settings-open':'home-model'};if(routes[action])document.getElementById(routes[action]).click();return;}
     if (action === 'undo' || action === 'redo') {
       let active = document.activeElement;
       if (active?.tagName === 'IFRAME') active = active.contentDocument?.activeElement;
@@ -529,6 +558,7 @@
     if (!documentState || result.document.id !== documentState.id) return;
     documentState = result.document; savedSnapshot = JSON.stringify(result.project); refreshRecent(result.recent); updateFileState();
   });
+  $('#back-home').onclick=goHome;
   editor.on('component:selected component:deselected', refreshSelection);
   editor.on('canvas:frame:load', installPicking);
   editor.on('update', () => {
@@ -543,6 +573,11 @@
       refreshRecent(session.recent); $('.version').textContent = session.version; updateFileState();
       if (session.recovery) { $('#recovery-info').textContent = (session.recovery.project?.name || '未命名页面') + ' · ' + new Date(session.recovery.time).toLocaleString(); $('#recovery-dialog').showModal(); }
       else sessionReady = true;
+      await window.studioHome.init({
+        create:createHomePage,open:openHomePage,openProject:()=>openFile(),importHtml:importHomePage,settings:()=>$('#settings-open').click(),
+        demo:async()=>{if(fileBusy)return;fileBusy=true;try{const result=await call(window.studio.newProject(filePayload()));if(result){loadDocument({...result,page:{...STUDIO_SAMPLE,name:'示例页面'}});status('正在体验示例，保存工程后会加入首页。');}}finally{fileBusy=false;}}
+      });
+      if(homeActive)document.title='我的页面 — HTML Studio';
       document.body.dataset.ready = 'true';
     } catch (error) { status(error.message, true); }
   });

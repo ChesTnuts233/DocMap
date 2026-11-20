@@ -7,11 +7,13 @@
   <title>HTML Studio</title>
   <link rel="stylesheet" href="../node_modules/grapesjs/dist/css/grapes.min.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="home.css">
 </head>
-<body>
+<body data-view="home">
   <header class="app-header">
     <div class="brand"><span class="brand-mark">h.</span><div><strong>HTML Studio</strong><small>把想法，变成可交互的页面。</small></div><span class="version">PROTOTYPE</span></div>
     <nav aria-label="文件操作">
+      <button id="back-home" class="quiet">← 页面首页</button>
       <button id="open-project" class="quiet">打开工程</button>
       <button id="save-project" class="quiet">保存工程</button>
       <button id="preview">预览 ↗</button>
@@ -71,6 +73,7 @@
   <script src="sample.js"></script>
   <script src="templates.js"></script>
   <script src="ui.js"></script>
+  <script src="home.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

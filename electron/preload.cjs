@@ -1,5 +1,13 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('studio', {
+  libraryList: () => ipcRenderer.invoke('library:list'),
+  libraryRename: input => ipcRenderer.invoke('library:rename',input),
+  libraryMove: input => ipcRenderer.invoke('library:move',input),
+  libraryRemove: input => ipcRenderer.invoke('library:remove',input),
+  libraryHome: payload => ipcRenderer.invoke('library:home',payload),
+  libraryCreate: payload => ipcRenderer.invoke('library:create',payload),
+  libraryOpen: payload => ipcRenderer.invoke('library:open',payload),
+  libraryImport: payload => ipcRenderer.invoke('library:import',payload),
   platform: process.platform,
   onMenu: callback => { const listener = (_event, action) => callback(action); ipcRenderer.on('menu:action', listener); return () => ipcRenderer.removeListener('menu:action', listener); },
   getSession: () => ipcRenderer.invoke('session:get'),

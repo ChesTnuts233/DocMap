@@ -6,7 +6,7 @@ const executable = process.env.STUDIO_EXECUTABLE || require('./build-plan.cjs').
 if (!fs.existsSync(executable)) throw new Error('请先运行 npm run build:win（Windows）或 npm run build:mac（Mac）。');
 fs.mkdirSync(path.join(root, 'test-results'), { recursive: true });
 let report = '打包应用验证：' + new Date().toISOString() + '\n程序：' + executable + '\n';
-for (const file of ['electron.e2e.cjs', 'workflows.e2e.cjs', 'desktop.e2e.cjs']) {
+for (const file of ['electron.e2e.cjs', 'workflows.e2e.cjs', 'desktop.e2e.cjs', 'homepage.e2e.cjs']) {
   console.log('正在验证打包应用：' + file);
   const result = spawnSync(process.execPath, [path.join(root, 'tests', file)], { cwd: root, env: { ...process.env, STUDIO_EXECUTABLE: executable }, encoding: 'utf8', windowsHide: true, timeout: 360000 });
   const output = (result.stdout || '') + (result.stderr || ''); process.stdout.write(output);

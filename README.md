@@ -1,4 +1,8 @@
-# HTML Studio 1.1
+# HTML Studio 1.2 · 思维导图首页（Windows）
+
+启动后以思维导图管理所有页面：新建、导入 HTML、搜索、调整父子层级，点击节点进入现有编辑器。修改后可保存并返回首页，页面和层级在重启后保留。使用和数据位置见 docs/HOMEPAGE.md。
+
+本次 1.2 安装包属于 Windows 分支；Mac 最新 1.1.3 的模型列表、钥匙串修复等需保留后再合并首页改动，当前尚未完成 Mac 合并/构建。不要用本源码包直接覆盖 Mac 最新工程。
 
 本地、单用户的 AI HTML 编辑器，基于 Electron + GrapesJS 开源核心。1.1 增加 macOS（Apple Silicon / Intel）适配与构建入口；Mac 安装包和实机验证需在 macOS 完成，详见 docs/MACOS.md。生成的页面只有 HTML、CSS、原生 JavaScript，不包含业务后端或编辑器运行时。
 
@@ -25,6 +29,8 @@ Windows 1.0 已交付文件位于 release（保留原版）：
 跨平台源码交付为 release/HTML-Studio-Source-1.1.0.zip。Mac 构建步骤与尚待完成的实机验收见 docs/MACOS.md；源码适配完成不等同于已经生成 Mac 安装包。
 
 ## 快速体验
+
+从首页点击“体验示例”进入下面的编辑流程；新建真实页面可直接用“新建页面”或“导入 HTML”。旧工程打开后会自动加入首页。
 
 1. 在画布中点击元素，或者在左侧图层中选择。
 2. 按住 Ctrl / Command / Shift 多选。双击元素，或点击元素旁的“AI 修改”，打开就地对话框。
@@ -119,6 +125,7 @@ Mac 的配置与草稿位于 ~/Library/Application Support/canvas-html-studio。
     npm run test:electron
     npm run test:workflows
     npm run test:desktop
+    npm run test:homepage
     npm run build:win
     npm run test:packaged
 

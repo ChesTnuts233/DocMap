@@ -12,6 +12,7 @@ const path = require('node:path');
     app = await electron.launch({ ...(process.env.STUDIO_EXECUTABLE ? { executablePath: process.env.STUDIO_EXECUTABLE, args: [] } : { args: [root] }), env, timeout: 60000 });
     let page = await app.firstWindow(); page.setDefaultTimeout(20000);
     await page.waitForSelector('body[data-ready=true]');
+    await page.locator('#home-demo').click();await page.locator('.workspace').waitFor({state:'visible'});
     const menuAction = action => app.evaluate(({ BrowserWindow, Menu }, action) => {
       const window = BrowserWindow.getAllWindows()[0];
       if (process.platform === 'darwin') {

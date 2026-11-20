@@ -26,7 +26,9 @@ const http = require('node:http');
     app = await electron.launch({ ...(process.env.STUDIO_EXECUTABLE ? { executablePath: process.env.STUDIO_EXECUTABLE, args: [] } : { args: [root] }), env, timeout: 60000 });
     page = await app.firstWindow(); page.setDefaultTimeout(20000);
     page.on('pageerror', error => errors.push(error.message));
-    await page.waitForSelector('body[data-ready="true"]', { timeout: 30000 }); canvas = page.frameLocator('.gjs-frame');
+    await page.waitForSelector('body[data-ready="true"]', { timeout: 30000 });
+    if(!await page.locator('#recovery-dialog').isVisible()){await page.locator('#home-demo').click();await page.locator('.workspace').waitFor({state:'visible'});}
+    canvas = page.frameLocator('.gjs-frame');
   }
   async function chooseSave(file) { await app.evaluate(({ dialog }, target) => { dialog.showSaveDialog = async () => ({ canceled: false, filePath: target }); }, file); }
   async function chooseOpen(file) { await app.evaluate(({ dialog }, target) => { dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [target] }); }, file); }

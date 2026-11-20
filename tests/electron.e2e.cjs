@@ -30,6 +30,7 @@ const http = require('node:http');
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', message => { if (message.type() === 'error') console.error('renderer:', message.text()); });
     await page.waitForSelector('body[data-ready="true"]', { timeout: 30000 });
+    await page.locator('#home-demo').click();await page.locator('.workspace').waitFor({state:'visible'});
     const canvas = page.frameLocator('.gjs-frame');
     const first = canvas.locator('#card-ideas');
     const second = canvas.locator('#card-connect');

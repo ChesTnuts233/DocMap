@@ -9,8 +9,9 @@ const { atomicWrite, validateProject, readProject, fingerprint, Store } = requir
 const { importHtml } = require('./html.cjs');
 const vm = require('node:vm');
 const { menuTemplate } = require('./menu.cjs');
+const { PageLibrary } = require('./library.cjs');
 if (process.env.STUDIO_TEST_USER_DATA) app.setPath('userData', path.resolve(process.env.STUDIO_TEST_USER_DATA));
-let mainWindow, store, activeRequest, closePending = false, forceClose = false, quitting = false, desktopReady = false;
+let mainWindow, store, library, activeRequest, closePending = false, forceClose = false, quitting = false, desktopReady = false;
 let documentState = { id: crypto.randomUUID(), path: null, stamp: null, revision: 0 };
 let config = { demo: true, endpoint: 'https://api.openai.com/v1/chat/completions', model: '', apiKey: '', rememberKey: false, timeoutSeconds: 120, maxTokens: 0 };
 const indexPath = path.join(__dirname, '../renderer/index.html');
@@ -35,6 +36,7 @@ async function saveProject(payload) {
   await atomicWrite(file, JSON.stringify(project, null, 2), true);
   documentState.path = file; documentState.stamp = await fingerprint(file);
   await store.recent(file, project.name);
+  await library.register(file, project.name);
   if (payload.revision === documentState.revision) await store.write('recovery', null);
   const result = { path: file, document: { ...documentState }, recent: await store.read('recent', []) };
   mainWindow.webContents.send('document:saved', { ...result, project });
@@ -57,6 +59,35 @@ async function loadConfig() {
   } catch { config.apiKey = ''; config.rememberKey = false; }
 }
 function installHandlers() {
+  handle('library:list', () => library.list());
+  handle('library:rename', input => library.rename(input.id,input.name));
+  handle('library:move', input => library.move(input.id,input.parentId));
+  handle('library:remove', async input => {
+    const node=await library.find(input.id);
+    const {response}=await dialog.showMessageBox(mainWindow,{type:'question',title:'从首页移除页面？',message:'移除“'+node.name+'”？',detail:'只从思维导图移除，不删除工程文件。子页面将移到当前页面的上一级。',buttons:['取消','移除'],defaultId:0,cancelId:0});
+    return response===1 ? library.remove(input.id) : false;
+  });
+  handle('library:home', async payload => {
+    if(!await canLeave(payload))return null;
+    if(!payload.preserveRecovery)await store.write('recovery',null);
+    return {document:nextDocument(),nodes:await library.list()};
+  });
+  handle('library:create', async payload => {
+    if(!await canLeave(payload))return null;
+    const result=await library.create(payload.newProject,payload.parentId);
+    await store.write('recovery',null);await store.recent(result.node.path,result.project.name);
+    return {project:result.project,document:nextDocument(result.node.path,result.stamp),recent:await store.read('recent',[])};
+  });
+  handle('library:open', async payload => {
+    if(!await canLeave(payload))return null;const node=await library.find(payload.nodeId);
+    let result;try { result=await readProject(node.path); }catch(error){if(error.code==='ENOENT')throw new Error('页面文件已移动或删除。请用“打开工程”重新添加，或移除此节点。');throw error;}
+    await store.recent(node.path,result.project.name);await store.write('recovery',null);
+    return {project:result.project,document:nextDocument(node.path,result.stamp),recent:await store.read('recent',[])};
+  });
+  handle('library:import', async payload => {
+    if(!await canLeave(payload))return null;const result=await dialog.showOpenDialog(mainWindow,{title:'导入 HTML 到页面目录',properties:['openFile'],filters:[{name:'HTML 页面',extensions:['html','htm']}]});
+    if(result.canceled)return null;return importHtml(result.filePaths[0]);
+  });
   handle('session:get', async () => ({ document: { ...documentState }, recent: await store.read('recent', []), recovery: await store.read('recovery'), version: app.getVersion() }));
   handle('config:get', () => publicConfig());
   handle('config:save', async input => {
@@ -96,6 +127,7 @@ function installHandlers() {
       if (result.canceled) return null; file = result.filePaths[0];
     }
     const { project, stamp } = await readProject(file);
+    await library.register(file,project.name);
     await store.recent(file, project.name); await store.write('recovery', null);
     return { project, document: nextDocument(file, stamp), recent: await store.read('recent', []) };
   });
@@ -178,7 +210,8 @@ else {
     if (mainWindow && !forceClose) { event.preventDefault(); quitting = true; mainWindow.close(); }
   });
   app.whenReady().then(async () => {
-    store = new Store(app.getPath('userData')); await loadConfig(); installHandlers();
+    store = new Store(app.getPath('userData')); library = new PageLibrary(app.getPath('userData'));
+    await library.migrateRecent(await store.read('recent',[])); await loadConfig(); installHandlers();
     const template = menuTemplate(process.platform, action => {
       // 预览获得焦点时，不让菜单意外修改后台工程。
       if (mainWindow && BrowserWindow.getFocusedWindow() === mainWindow) mainWindow.webContents.send('menu:action', action);
