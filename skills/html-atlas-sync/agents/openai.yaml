@@ -1,0 +1,4 @@
+interface:
+  display_name: "HTML 页面思维导图"
+  short_description: "从目录与源码生成可导航的 HTML 页面、流程图及 Markdown，并随素材变化增量更新"
+  default_prompt: "使用 $html-atlas-sync，根据我提供的素材生成或更新 HTML 思维导图、页面流程图和 Markdown 文档。"
