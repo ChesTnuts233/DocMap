@@ -1,0 +1,204 @@
+{
+  "version": 1,
+  "snapshot": {
+    "sourceDigest": "34bb62b40ebf91e32d9c499a7fea61b202d655971a66c473480ac2f4473bb494",
+    "files": {
+      "demo/guide.md": {
+        "sha256": "472dc1d43cdd5f8c1fdabc3c7838ceeb633cea22e410ff3f4d7d96b88e6d0ca4",
+        "bytes": 314,
+        "lines": 6
+      },
+      "demo/sync.js": {
+        "sha256": "1928dc5e988305c851417977deaa3504fe396e55a6376cf82fbbbc0c68ad3d03",
+        "bytes": 502,
+        "lines": 11
+      }
+    },
+    "skipped": []
+  },
+  "graph": {
+    "version": 1,
+    "title": "素材驱动的 HTML 页面图谱",
+    "sourceDigest": "34bb62b40ebf91e32d9c499a7fea61b202d655971a66c473480ac2f4473bb494",
+    "topics": [
+      {
+        "id": "overview",
+        "title": "文档工作台",
+        "parent": null,
+        "summary": "从素材出发，以页面节点组织结构、流程和说明。",
+        "sources": [
+          {
+            "path": "demo/"
+          }
+        ],
+        "sections": [
+          {
+            "heading": "这是一个演示",
+            "text": "演示使用小型素材展示 Skill 的生成结果。每个节点都有独立 HTML 页面及同名 Markdown；真实项目需要换成你的源码与文档。"
+          }
+        ]
+      },
+      {
+        "id": "incremental-sync",
+        "title": "增量更新流程",
+        "parent": "overview",
+        "summary": "判断变化、生成文档、检查冲突，验证后保存。",
+        "sources": [
+          {
+            "path": "demo/sync.js",
+            "symbol": "syncDocuments",
+            "lines": [
+              2,
+              10
+            ]
+          }
+        ],
+        "sections": [
+          {
+            "heading": "代码实际行为",
+            "text": "示例只比较 current 中的键；缺失键代表的删除不由这个示例函数处理。render/check/save 的异步异常向调用者传播，未实现重试。实际 Skill 扫描器会另外列出删除文件。"
+          }
+        ],
+        "flow": {
+          "nodes": [
+            {
+              "id": "changed",
+              "label": "存在变化的来源？",
+              "type": "decision"
+            },
+            {
+              "id": "unchanged",
+              "label": "返回 unchanged",
+              "type": "end"
+            },
+            {
+              "id": "render",
+              "label": "调用 render 生成候选文档",
+              "type": "process"
+            },
+            {
+              "id": "conflict",
+              "label": "hasConflicts 检测到冲突？",
+              "type": "decision"
+            },
+            {
+              "id": "review",
+              "label": "返回 review，等待处理",
+              "type": "end"
+            },
+            {
+              "id": "check",
+              "label": "调用 check 验证候选文档",
+              "type": "process"
+            },
+            {
+              "id": "save",
+              "label": "调用 save 保存文档",
+              "type": "process"
+            },
+            {
+              "id": "done",
+              "label": "返回 updated",
+              "type": "end"
+            },
+            {
+              "id": "failed",
+              "label": "异常向调用者传播",
+              "type": "end"
+            }
+          ],
+          "edges": [
+            {
+              "from": "changed",
+              "to": "unchanged",
+              "label": "无变化"
+            },
+            {
+              "from": "changed",
+              "to": "render",
+              "label": "有变化"
+            },
+            {
+              "from": "render",
+              "to": "conflict",
+              "label": "生成成功"
+            },
+            {
+              "from": "render",
+              "to": "failed",
+              "label": "生成异常"
+            },
+            {
+              "from": "conflict",
+              "to": "review",
+              "label": "有冲突"
+            },
+            {
+              "from": "conflict",
+              "to": "check",
+              "label": "无冲突"
+            },
+            {
+              "from": "conflict",
+              "to": "failed",
+              "label": "检查异常"
+            },
+            {
+              "from": "check",
+              "to": "save",
+              "label": "验证通过"
+            },
+            {
+              "from": "check",
+              "to": "failed",
+              "label": "验证异常"
+            },
+            {
+              "from": "save",
+              "to": "done",
+              "label": "保存成功"
+            },
+            {
+              "from": "save",
+              "to": "failed",
+              "label": "保存异常"
+            }
+          ]
+        }
+      },
+      {
+        "id": "usage",
+        "title": "页面与素材说明",
+        "parent": "overview",
+        "summary": "查看适用范围、输入边界和对应文档。",
+        "sources": [
+          {
+            "path": "demo/guide.md"
+          }
+        ],
+        "related": [
+          "incremental-sync"
+        ],
+        "sections": [
+          {
+            "heading": "持续更新",
+            "text": "真实使用时提供素材目录，先生成来源指纹，再由 AI 阅读源码编写语义图谱。素材变化后仅复核受影响主题；不要只更新指纹而跳过内容审阅。"
+          }
+        ]
+      }
+    ]
+  },
+  "files": {
+    "index.html": "35c69fe607a32c86b1649b672f99adb696103560ab391df644846ffd80ae06e4",
+    "docs/index.md": "02a75b7a0ecb092e9bcac7f051b7decf0b133311a792b2145de98981f4c1def1",
+    "pages/overview.html": "bc80c6edd0ea954754f5053586150225d3097d7e122cda76ed91a2def7a31db4",
+    "docs/overview.md": "c272c7a4f2a641177db198fee0a53dd1a0096c1026ce9feaad4dbec34765580d",
+    "pages/incremental-sync.html": "5e6b5f2b1e33a638d2c0198985f3ba6a1041d37118f03f2084e535028c04a458",
+    "docs/incremental-sync.md": "d935e90e7cec2cee03f78357319d69406683817ae61dd6eaac392cf0cd4328c0",
+    "pages/usage.html": "27196ec87d2e265f1796d95423d6f3108abb7bb32045afe35faa83f6ab7da1a9",
+    "docs/usage.md": "64cdc0e364af8a3da9741e6da168bc7136b6ac70893fc5afc1d9f99f6bc88010",
+    "atlas-map.json": "13076ef97006405afef80f18d9be3d366eae7d17d4a319baddadc958ff4a9bdb",
+    "assets/atlas.css": "2b3de3a04d4dc077a048e4adf940f94608451be23da67ef0e7527ff06372d86d",
+    "assets/atlas.js": "a175268b1c9bd44a5a68a16866167c0d2d4e589ae3156e2e14a014490ccc9131"
+  }
+}

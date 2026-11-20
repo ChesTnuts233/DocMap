@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "title": "素材驱动的页面图谱示例",
+  "sources": [
+    {
+      "id": "demo",
+      "path": "./materials"
+    }
+  ],
+  "output": "./html-atlas"
+}

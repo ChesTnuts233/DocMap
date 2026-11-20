@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "title": "素材驱动的 HTML 页面图谱",
+  "sourceDigest": "34bb62b40ebf91e32d9c499a7fea61b202d655971a66c473480ac2f4473bb494",
+  "topics": [
+    {
+      "id": "overview",
+      "title": "文档工作台",
+      "parent": null,
+      "summary": "从素材出发，以页面节点组织结构、流程和说明。",
+      "sources": [
+        {
+          "path": "demo/"
+        }
+      ],
+      "sections": [
+        {
+          "heading": "这是一个演示",
+          "text": "演示使用小型素材展示 Skill 的生成结果。每个节点都有独立 HTML 页面及同名 Markdown；真实项目需要换成你的源码与文档。"
+        }
+      ]
+    },
+    {
+      "id": "incremental-sync",
+      "title": "增量更新流程",
+      "parent": "overview",
+      "summary": "判断变化、生成文档、检查冲突，验证后保存。",
+      "sources": [
+        {
+          "path": "demo/sync.js",
+          "symbol": "syncDocuments",
+          "lines": [
+            2,
+            10
+          ]
+        }
+      ],
+      "sections": [
+        {
+          "heading": "代码实际行为",
+          "text": "示例只比较 current 中的键；缺失键代表的删除不由这个示例函数处理。render/check/save 的异步异常向调用者传播，未实现重试。实际 Skill 扫描器会另外列出删除文件。"
+        }
+      ],
+      "flow": {
+        "nodes": [
+          {
+            "id": "changed",
+            "label": "存在变化的来源？",
+            "type": "decision"
+          },
+          {
+            "id": "unchanged",
+            "label": "返回 unchanged",
+            "type": "end"
+          },
+          {
+            "id": "render",
+            "label": "调用 render 生成候选文档",
+            "type": "process"
+          },
+          {
+            "id": "conflict",
+            "label": "hasConflicts 检测到冲突？",
+            "type": "decision"
+          },
+          {
+            "id": "review",
+            "label": "返回 review，等待处理",
+            "type": "end"
+          },
+          {
+            "id": "check",
+            "label": "调用 check 验证候选文档",
+            "type": "process"
+          },
+          {
+            "id": "save",
+            "label": "调用 save 保存文档",
+            "type": "process"
+          },
+          {
+            "id": "done",
+            "label": "返回 updated",
+            "type": "end"
+          },
+          {
+            "id": "failed",
+            "label": "异常向调用者传播",
+            "type": "end"
+          }
+        ],
+        "edges": [
+          {
+            "from": "changed",
+            "to": "unchanged",
+            "label": "无变化"
+          },
+          {
+            "from": "changed",
+            "to": "render",
+            "label": "有变化"
+          },
+          {
+            "from": "render",
+            "to": "conflict",
+            "label": "生成成功"
+          },
+          {
+            "from": "render",
+            "to": "failed",
+            "label": "生成异常"
+          },
+          {
+            "from": "conflict",
+            "to": "review",
+            "label": "有冲突"
+          },
+          {
+            "from": "conflict",
+            "to": "check",
+            "label": "无冲突"
+          },
+          {
+            "from": "conflict",
+            "to": "failed",
+            "label": "检查异常"
+          },
+          {
+            "from": "check",
+            "to": "save",
+            "label": "验证通过"
+          },
+          {
+            "from": "check",
+            "to": "failed",
+            "label": "验证异常"
+          },
+          {
+            "from": "save",
+            "to": "done",
+            "label": "保存成功"
+          },
+          {
+            "from": "save",
+            "to": "failed",
+            "label": "保存异常"
+          }
+        ]
+      }
+    },
+    {
+      "id": "usage",
+      "title": "页面与素材说明",
+      "parent": "overview",
+      "summary": "查看适用范围、输入边界和对应文档。",
+      "sources": [
+        {
+          "path": "demo/guide.md"
+        }
+      ],
+      "related": [
+        "incremental-sync"
+      ],
+      "sections": [
+        {
+          "heading": "持续更新",
+          "text": "真实使用时提供素材目录，先生成来源指纹，再由 AI 阅读源码编写语义图谱。素材变化后仅复核受影响主题；不要只更新指纹而跳过内容审阅。"
+        }
+      ]
+    }
+  ]
+}
