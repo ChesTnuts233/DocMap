@@ -1,0 +1,25 @@
+const { contextBridge, ipcRenderer } = require('electron');
+contextBridge.exposeInMainWorld('studio', {
+  platform: process.platform,
+  onMenu: callback => { const listener = (_event, action) => callback(action); ipcRenderer.on('menu:action', listener); return () => ipcRenderer.removeListener('menu:action', listener); },
+  getSession: () => ipcRenderer.invoke('session:get'),
+  testConfig: () => ipcRenderer.invoke('config:test'),
+  getConfig: () => ipcRenderer.invoke('config:get'),
+  saveConfig: config => ipcRenderer.invoke('config:save', config),
+  modify: request => ipcRenderer.invoke('ai:modify', request),
+  cancel: () => ipcRenderer.invoke('ai:cancel'),
+  exportHtml: page => ipcRenderer.invoke('page:export', page),
+  preview: page => ipcRenderer.invoke('page:preview', page),
+  saveProject: payload => ipcRenderer.invoke('project:save', payload),
+  openProject: payload => ipcRenderer.invoke('project:open', payload),
+  newProject: payload => ipcRenderer.invoke('project:new', payload),
+  importHtml: payload => ipcRenderer.invoke('page:import', payload),
+  importAsset: () => ipcRenderer.invoke('asset:import'),
+  validateScript: value => ipcRenderer.invoke('script:validate', value),
+  autosave: payload => ipcRenderer.invoke('project:autosave', payload),
+  recover: accept => ipcRenderer.invoke('project:recover', accept),
+  revision: payload => ipcRenderer.send('document:revision', payload),
+  onSaved: callback => { const listener = (_event, payload) => callback(payload); ipcRenderer.on('document:saved', listener); return () => ipcRenderer.removeListener('document:saved', listener); },
+  requestClose: payload => ipcRenderer.invoke('window:close', payload),
+  onClose: callback => { const listener = () => callback(); ipcRenderer.on('close:requested', listener); return () => ipcRenderer.removeListener('close:requested', listener); }
+});

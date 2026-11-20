@@ -1,0 +1,15 @@
+node_modules/
+.runtime-test/
+test-results/
+*.log
+.env
+release/
+.build-cache/
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+*.pem
+*.p12
+*.pfx
+skill-demo/mindmap-preview.png

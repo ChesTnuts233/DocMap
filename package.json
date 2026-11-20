@@ -1,0 +1,100 @@
+{
+  "name": "canvas-html-studio",
+  "version": "1.1.0",
+  "private": true,
+  "description": "本地 AI HTML 可视化编辑器",
+  "author": "HTML Studio",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "main": "electron/main.cjs",
+  "scripts": {
+    "postinstall": "node node_modules/electron/install.js",
+    "start": "electron .",
+    "test": "node --test tests/*.test.cjs",
+    "test:electron": "node tests/electron.e2e.cjs",
+    "test:workflows": "node tests/workflows.e2e.cjs",
+    "test:desktop": "node tests/desktop.e2e.cjs",
+    "test:packaged": "node scripts/test-packaged.cjs",
+    "build:win": "node scripts/build.cjs --win",
+    "icons": "node scripts/icon.cjs",
+    "build:mac": "node scripts/build.cjs --mac",
+    "build:mac:arm64": "node scripts/build.cjs --mac --arm64",
+    "build:mac:intel": "node scripts/build.cjs --mac --x64",
+    "build:mac:all": "node scripts/build.cjs --mac --all"
+  },
+  "dependencies": {
+    "grapesjs": "0.23.9",
+    "linkedom": "^0.18.15"
+  },
+  "build": {
+    "appId": "dev.htmlstudio.editor",
+    "productName": "HTML Studio",
+    "directories": {
+      "output": "release",
+      "buildResources": "assets"
+    },
+    "files": [
+      "electron/**/*",
+      "renderer/**/*",
+      "assets/**/*",
+      "package.json",
+      "!**/*.map"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": false,
+      "artifactName": "HTML-Studio-Setup-${version}-${arch}.exe"
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.developer-tools",
+      "icon": "assets/icon.icns",
+      "minimumSystemVersion": "12.0",
+      "hardenedRuntime": true,
+      "entitlements": "assets/entitlements.mac.plist",
+      "entitlementsInherit": "assets/entitlements.mac.plist",
+      "artifactName": "HTML-Studio-${version}-${arch}.${ext}"
+    },
+    "dmg": {
+      "title": "HTML Studio ${version}",
+      "contents": [
+        {
+          "x": 130,
+          "y": 220
+        },
+        {
+          "x": 410,
+          "y": 220,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    }
+  },
+  "devDependencies": {
+    "electron": "45.3.4",
+    "electron-builder": "^26.18.0",
+    "playwright": "^1.58.0"
+  }
+}
