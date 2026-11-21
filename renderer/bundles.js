@@ -22,6 +22,7 @@
     saved(await call(window.studio.bundleFrontendExport({nodes})));
   });
   async function save(all){
+    if(!all&&window.studioHome.state().selectedIds?.length>1)throw new Error('请单选此工程的一个节点再保存工程包，或点击“打包全部页面”。');
     const selectedId=all?null:window.studioHome.state().selected;
     $('bundle-state').textContent='正在打包页面内容和节点关系…';
     const snapshot=await call(window.studio.bundleSnapshot(selectedId));

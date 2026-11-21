@@ -23,6 +23,7 @@
   let fileBusy = false;
   let changedFields = new Set();
   let homeActive = true;
+  let pickingGesture;
   const connectButton=$('#connect-page');
   const editor = grapesjs.init({
     container: '#editor', height: '100%', width: 'auto', storageManager: false,
@@ -140,8 +141,7 @@
     });
     $('#layers').replaceChildren(fragment); refreshSelection();
   }
-  function installPicking() {
-    const doc = editor.Canvas.getDocument();
+  function installPicking(doc = editor.Canvas.getDocument()) {
     if (!doc || doc.__studioPicking) return;
     doc.__studioPicking = true;
     function findModel(target) {
@@ -149,12 +149,14 @@
       while (node && node !== doc.body) { if (models.has(node)) return models.get(node); node = node.parentElement; }
       return null;
     }
-    // 捕获点击以分离编辑选择与页面交互；脚本只在独立预览执行。
-    doc.addEventListener('mousedown', event => {
-      if (event.button !== 0) return;
-      event.preventDefault(); event.stopImmediatePropagation();
-      selectComponent(findModel(event.target), event.ctrlKey || event.metaKey || event.shiftKey);
-    }, true);
+    // 选择框在 documentElement 下，不进入 GrapesJS 工程或导出的页面正文。
+    pickingGesture=StudioSelection.install({surface:doc.documentElement,events:doc,selected:()=>selected(),hitTest:StudioSelection.contains,
+      candidates:()=>{const items=[];walk(component=>{const el=component.getEl();if(el&&component.get('type')!=='textnode'&&el.getClientRects().length)items.push({item:component,rect:el.getBoundingClientRect()});});return items;},
+      select:items=>{editor.select(topLevelSelection(items));refreshSelection();},
+      click:event=>selectComponent(findModel(event.target),event.ctrlKey||event.metaKey||event.shiftKey),escape:()=>{editor.select();refreshSelection();}
+    });
+    // 页面中的按钮和表单仅作选择对象，实际行为留在独立预览中运行。
+    doc.addEventListener('mousedown',event=>{event.preventDefault();event.stopImmediatePropagation();},true);
     doc.addEventListener('click', event => { event.preventDefault(); event.stopImmediatePropagation(); }, true);
     doc.addEventListener('dblclick', event => { event.preventDefault(); event.stopImmediatePropagation(); openNodeDialog(); }, true);
     doc.addEventListener('keydown', shortcuts, true);
@@ -391,7 +393,7 @@
   function shortcuts(event) {
     if(homeActive)return;
     if (document.querySelector('dialog[open]')) return;
-    if (event.key === 'Escape') { editor.select(); refreshSelection(); return; }
+    if (event.key === 'Escape') { if(pickingGesture?.cancel())return;editor.select(); refreshSelection(); return; }
     const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName) || event.target.isContentEditable;
     if ((event.key === 'Delete' || (window.studio.platform === 'darwin' && event.key === 'Backspace')) && !typing) { event.preventDefault(); deleteElements(); return; }
     if (!event.ctrlKey && !event.metaKey) return;
@@ -630,7 +632,7 @@
     catch (error) { status(error.message, true); }
   };
   editor.on('component:selected component:deselected', refreshSelection);
-  editor.on('canvas:frame:load', () => { installPicking(); setupDesign(); });
+  editor.on('canvas:frame:load:body', event => { installPicking(event?.window?.document); setupDesign(); });
   editor.on('update', () => {
     if (suspended) return;
     clearTimeout(historyTimer); historyTimer = setTimeout(record, 180);
