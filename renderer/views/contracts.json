@@ -787,6 +787,31 @@
           "id": "home-status",
           "tag": "div",
           "attributes": {}
+        },
+        {
+          "id": "bundle-open",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "bundle-save",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "bundle-save-all",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "bundle-frontend",
+          "tag": "button",
+          "attributes": {}
+        },
+        {
+          "id": "bundle-state",
+          "tag": "span",
+          "attributes": {}
         }
       ],
       "hooks": [],

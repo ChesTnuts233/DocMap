@@ -10,7 +10,7 @@
     const project=await call(window.studio.libraryProject(id));
     // 使用与编辑器相同的序列化，避免自行猜测 GrapesJS 工程结构。
     const headless=grapesjs.init({headless:true,storageManager:false,telemetry:false,allowScripts:false,cssIcons:''});
-    try{headless.loadProjectData(project.data);return {id,name:project.name,html:headless.getHtml(),css:(project.uiDesign?STUDIO_VIEW_BASE_CSS+'\n':'')+headless.getCss()+(project.uiDesign?'\n'+STUDIO_DESIGN_PREVIEW_CSS:''),js:project.js,bodyAttributes:headless.getWrapper().getAttributes()};}
+    try{headless.loadProjectData(project.data);return {id,name:project.name,html:headless.getHtml(),css:(project.uiDesign?(project.uiBaseCss??STUDIO_VIEW_BASE_CSS)+'\n':'')+headless.getCss()+(project.uiDesign?'\n'+STUDIO_DESIGN_PREVIEW_CSS:''),js:project.js,bodyAttributes:headless.getWrapper().getAttributes()};}
     finally{headless.destroy();}
   }
   function elements(page){

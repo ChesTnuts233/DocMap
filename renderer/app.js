@@ -3,6 +3,7 @@
   const $ = selector => document.querySelector(selector);
   let pageScript = STUDIO_SAMPLE.js;
   let uiDesign = null;
+  let uiBaseCss = null;
   let mode = 'selection';
   let busy = false;
   let cancelled = false;
@@ -59,7 +60,7 @@
       doc?.getElementById('studio-design-base')?.remove();
       if (doc) { delete doc.body.dataset.uiDesign; delete doc.body.dataset.view; }
       if (!uiDesign) return;
-      if (doc) { doc.body.dataset.uiDesign = uiDesign.screenId; doc.body.dataset.view = uiDesign.screenId === 'home' ? 'home' : 'editor'; const style = doc.createElement('style'); style.id = 'studio-design-base'; style.textContent = STUDIO_VIEW_BASE_CSS + '\n' + STUDIO_DESIGN_PREVIEW_CSS; doc.head.append(style); }
+      if (doc) { doc.body.dataset.uiDesign = uiDesign.screenId; doc.body.dataset.view = uiDesign.screenId === 'home' ? 'home' : 'editor'; const style = doc.createElement('style'); style.id = 'studio-design-base'; style.textContent = (uiBaseCss ?? STUDIO_VIEW_BASE_CSS) + '\n' + STUDIO_DESIGN_PREVIEW_CSS; doc.head.append(style); }
       walk(component => {
         if (component.getAttributes()['data-ui-slot']) component.set({ removable: false, copyable: false, editable: false, droppable: false, draggable: false });
       });
@@ -159,7 +160,7 @@
     doc.addEventListener('keydown', shortcuts, true);
     doc.addEventListener('scroll', positionNodeTools, true);
   }
-  function project() { return { format: 'html-studio-v2', name: $('#project-name').value.trim() || '未命名页面', data: editor.getProjectData(), js: pageScript, activity, ...(uiDesign ? { uiDesign } : {}) }; }
+  function project() { return { format: 'html-studio-v2', name: $('#project-name').value.trim() || '未命名页面', data: editor.getProjectData(), js: pageScript, activity, ...(uiDesign ? { uiDesign } : {}), ...(uiBaseCss !== null ? {uiBaseCss} : {}) }; }
   function snapshot() { return JSON.stringify(project()); }
   function updateHistoryButtons() {
     $('#undo').disabled = historyIndex <= 0;
@@ -180,6 +181,7 @@
     const project = JSON.parse(value);
     suspended = true; clearTimeout(historyTimer);
     uiDesign = project.uiDesign || null;
+    uiBaseCss = project.uiBaseCss ?? null;
     editor.select(); editor.loadProjectData(project.data); pageScript = project.js;
     $('#project-name').value = project.name || '未命名页面'; activity = project.activity || [];
     setupDesign();
@@ -203,7 +205,7 @@
     return doc.body.innerHTML;
   }
   function escapeHtml(text) { const element = document.createElement('div'); element.textContent = text; return element.innerHTML; }
-  function getPage() { assertDesign(); return { name: project().name, html: sanitizeHtml(editor.getHtml()), css: (uiDesign ? STUDIO_VIEW_BASE_CSS + '\n' : '') + editor.getCss() + (uiDesign ? '\n' + STUDIO_DESIGN_PREVIEW_CSS : ''), js: pageScript, bodyAttributes: editor.getWrapper().getAttributes() }; }
+  function getPage() { assertDesign(); return { name: project().name, html: sanitizeHtml(editor.getHtml()), css: (uiDesign ? (uiBaseCss ?? STUDIO_VIEW_BASE_CSS) + '\n' : '') + editor.getCss() + (uiDesign ? '\n' + STUDIO_DESIGN_PREVIEW_CSS : ''), js: pageScript, bodyAttributes: editor.getWrapper().getAttributes() }; }
   function dirty() { return !homeActive && snapshot() !== savedSnapshot; }
   function filePayload() { record(); assertDesign(); return { docId: documentState.id, revision, project: project(), dirty: dirty() }; }
   function updateFileState() {
@@ -246,6 +248,7 @@
     clearTimeout(autoTimer); clearTimeout(historyTimer); discardPending();
     documentState = result.document; revision = 0; sessionReady = false; suspended = true;
     uiDesign = result.project?.uiDesign || null;
+    uiBaseCss = result.project?.uiBaseCss ?? null;
     editor.select();
     if (result.project) {
       editor.loadProjectData(result.project.data); pageScript = result.project.js;
@@ -265,7 +268,7 @@
   }
   function projectFromPage(page) {
     const parsed=editor.Parser.parseHtml(sanitizeHtml(page.html));
-    return {format:'html-studio-v2',name:page.name||'新页面',data:{pages:[{component:{tagName:'body',attributes:page.bodyAttributes||{},components:parsed.html}}],styles:[...(parsed.css||[]),...editor.Parser.parseCss(page.css||'')]},js:page.js||'',activity:[],...(page.uiDesign ? {uiDesign:page.uiDesign} : {})};
+    return {format:'html-studio-v2',name:page.name||'新页面',data:{pages:[{component:{tagName:'body',attributes:page.bodyAttributes||{},components:parsed.html}}],styles:[...(parsed.css||[]),...editor.Parser.parseCss(page.css||'')]},js:page.js||'',activity:[],...(page.uiDesign ? {uiDesign:page.uiDesign} : {}),...(page.uiBaseCss !== undefined ? {uiBaseCss:page.uiBaseCss} : {})};
   }
   async function createHomePage(name,parentId=null,page=STUDIO_TEMPLATES.blank) {
     if(fileBusy)return;fileBusy=true;
