@@ -11,7 +11,9 @@ const { importHtml } = require('./html.cjs');
 const vm = require('node:vm');
 const { menuTemplate } = require('./menu.cjs');
 const { PageLibrary } = require('./library.cjs');
+const debugMode = !app.isPackaged && process.env.STUDIO_DEBUG === '1';
 if (process.env.STUDIO_TEST_USER_DATA) app.setPath('userData', path.resolve(process.env.STUDIO_TEST_USER_DATA));
+else if (debugMode && process.env.STUDIO_DEBUG_USER_DATA) app.setPath('userData', path.resolve(process.env.STUDIO_DEBUG_USER_DATA));
 let mainWindow, store, library, activeRequest, closePending = false, forceClose = false, quitting = false, desktopReady = false;
 let documentState = { id: crypto.randomUUID(), path: null, stamp: null, revision: 0 };
 let config = { demo: true, endpoint: 'https://api.openai.com/v1/chat/completions', model: '', apiKey: '', rememberKey: false, timeoutSeconds: 120, maxTokens: 0 };
@@ -257,6 +259,13 @@ async function createMainWindow() {
     mainWindow.on('close', event => { if (!forceClose) { event.preventDefault(); if (!closePending) { closePending = true; mainWindow.webContents.send('close:requested'); } } });
     mainWindow.on('closed', () => { activeRequest?.abort(); for (const win of previews) win.close(); mainWindow = null; });
     await mainWindow.loadFile(indexPath);
+    if (debugMode) {
+      if (process.env.STUDIO_DEBUG_DEVTOOLS !== '0') {
+        mainWindow.webContents.once('devtools-opened', () => console.info('[HTML Studio Debug] DevTools opened'));
+        mainWindow.webContents.openDevTools({ mode: 'detach' });
+      }
+      console.info('[HTML Studio Debug] ready; userData=' + app.getPath('userData'));
+    }
 }
 if (!process.env.STUDIO_TEST_USER_DATA && !app.requestSingleInstanceLock()) app.quit();
 else {

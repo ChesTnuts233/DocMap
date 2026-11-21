@@ -22,6 +22,24 @@
 
 ## 安装和启动
 
+### Windows 源码 Debug
+
+在源码目录运行：
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./Start-EditorDebug.ps1
+```
+
+脚本默认打开独立 DevTools，启动前重建界面模板；使用 .debug/userdata 保存独立的调试页面库和模型设置，可与安装版同时运行。需要原有设计时，在 Debug 首页导入 .editorhtml 工程。日志写到 .debug/logs，关闭窗口后保留数据。仅本次进程使用 Bypass，不修改系统执行策略。
+
+- 首次缺少依赖：加 -InstallDependencies，运行 npm ci（需要网络）。
+- 只检查环境与模板：加 -CheckOnly，不启动应用。
+- 不自动打开 DevTools：加 -NoDevTools。
+- 等到退出并检查退出码：加 -Wait。
+- 指定独立数据目录：加 -DataDirectory "D:/HTML Studio Debug"；相对路径以源码目录为基准。
+
+修改源码后关闭 Debug 窗口、重新运行脚本；没有自动热更新。支持 Windows PowerShell 5.1 和 PowerShell 7，要求 Node.js 22.12 或以上。脚本需保留在完整源码根目录，不能单独移走运行；不会生成新安装包。
+
 Windows 1.3 交付文件位于 release（旧版安装包保留）：
 
 - HTML-Studio-Setup-1.3.0-x64.exe：Windows x64 安装程序，可选择安装目录，安装后从开始菜单或桌面启动。
