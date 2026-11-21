@@ -1,6 +1,6 @@
 {
   "name": "canvas-html-studio",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "description": "本地 AI HTML 可视化编辑器",
   "author": "HTML Studio",
@@ -26,9 +26,11 @@
     "build:mac:all": "node scripts/build.cjs --mac --all",
     "prestart": "node scripts/build-views.cjs",
     "pretest": "node scripts/build-views.cjs",
-    "test:design": "node scripts/build-views.cjs && node tests/design.e2e.cjs"
+    "test:design": "node scripts/build-views.cjs && node tests/design.e2e.cjs",
+    "test:archive": "node scripts/build-views.cjs && node tests/archive.e2e.cjs"
   },
   "dependencies": {
+    "fflate": "0.8.2",
     "grapesjs": "0.23.9",
     "linkedom": "^0.18.15"
   },

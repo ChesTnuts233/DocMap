@@ -1,5 +1,10 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('studio', {
+  bundleFrontend: () => ipcRenderer.invoke('bundle:frontend'),
+  bundleFrontendExport: input => ipcRenderer.invoke('bundle:frontend-export',input),
+  bundleSnapshot: selectedId => ipcRenderer.invoke('bundle:snapshot',selectedId),
+  bundleExport: input => ipcRenderer.invoke('bundle:export',input),
+  bundleImport: () => ipcRenderer.invoke('bundle:import'),
   designSource: screenId => ipcRenderer.invoke('design:source', screenId),
   designExport: input => ipcRenderer.invoke('design:export', input),
   libraryList: () => ipcRenderer.invoke('library:list'),

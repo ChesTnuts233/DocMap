@@ -60,6 +60,36 @@ async function loadConfig() {
   } catch { config.apiKey = ''; config.rememberKey = false; }
 }
 function installHandlers() {
+  const archive = require('./editorhtml.cjs');
+  const bundleHash = value => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
+  async function saveBundle(bundle) {
+    const bytes=archive.encode(bundle);
+    const result=await dialog.showSaveDialog(mainWindow,{title:'保存 HTML 工程包',defaultPath:bundle.name.replace(/[<>:"/\\|?*]/g,'-')+'.editorhtml',filters:[{name:'HTML 工程包',extensions:['editorhtml']}]});
+    if(result.canceled||!result.filePath)return null;
+    const file=result.filePath.toLowerCase().endsWith('.editorhtml')?result.filePath:result.filePath+'.editorhtml';
+    await atomicWrite(file,bytes,true);return {path:file,pages:bundle.nodes.length,links:bundle.links.length};
+  }
+  handle('bundle:frontend',()=>require('./frontend-project.cjs').frontendProject());
+  handle('bundle:frontend-export',async input=>{
+    const source=require('./frontend-project.cjs').frontendProject();
+    if(!Array.isArray(input?.nodes)||input.nodes.length!==source.nodes.length)throw new Error('前端页面清单不完整。');
+    const nodes=source.nodes.map(node=>{const rendered=input.nodes.find(item=>item.id===node.id);if(!rendered)throw new Error('缺少前端页面。');return {...node,project:validateProject(rendered.project),page:rendered.page};});
+    return saveBundle({...source,nodes});
+  });
+  handle('bundle:snapshot',async selectedId=>{const snapshot=await library.bundleSnapshot(selectedId);return {...snapshot,snapshotHash:bundleHash(snapshot)};});
+  handle('bundle:export',async input=>{
+    const snapshot=await library.bundleSnapshot(input?.selectedId);
+    if(bundleHash(snapshot)!==input?.snapshotHash)throw new Error('页面或关系在打包期间发生变化，请重新保存工程包。');
+    if(!Array.isArray(input.pages)||input.pages.length!==snapshot.nodes.length)throw new Error('缺少页面 HTML 快照。');
+    const nodes=snapshot.nodes.map(node=>{const page=input.pages.find(page=>page.id===node.id);if(!page)throw new Error('缺少页面 HTML。');return {...node,page};});
+    return saveBundle({...snapshot,nodes});
+  });
+  handle('bundle:import',async()=>{
+    const result=await dialog.showOpenDialog(mainWindow,{title:'打开 HTML 工程包',properties:['openFile'],filters:[{name:'HTML 工程包',extensions:['editorhtml']}]});
+    if(result.canceled||!result.filePaths?.[0])return null;
+    const file=result.filePaths[0];if((await fs.stat(file)).size>archive.MAX_ZIP)throw new Error('工程包超过 64 MB。');
+    return library.importBundle(archive.decode(await fs.readFile(file)));
+  });
   handle('design:source', screenId => require('./ui-design.cjs').source(screenId));
   handle('design:export', async input => {
     const handoff = require('./ui-design.cjs').createHandoff(input);

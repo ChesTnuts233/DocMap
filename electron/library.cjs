@@ -22,10 +22,10 @@ class PageLibrary {
   }
   pathKey(file){const normalized=path.resolve(file);return process.platform==='win32'?normalized.toLowerCase():normalized;}
   mutate(fn){const job=this.queue.catch(()=>{}).then(async()=>{const value=await this.read();const result=await fn(value);await atomicWrite(this.file,JSON.stringify(value,null,2),true);return result;});this.queue=job;return job;}
-  async list(){await this.queue.catch(()=>{});const value=await this.read();return Promise.all(value.nodes.map(async node=>({...node,missing:!await fs.stat(node.path).then(s=>s.isFile()).catch(()=>false)})));}
+  async list(){await this.queue.catch(()=>{});const value=await this.read();return Promise.all(value.nodes.map(async node=>({...node,...(node.bundleId?{bundleName:(value.bundles||[]).find(bundle=>bundle.id===node.bundleId)?.name||'HTML 工程'}:{}),missing:!await fs.stat(node.path).then(s=>s.isFile()).catch(()=>false)})));}
   register(file,name,parentId=null){return this.mutate(value=>{
     let node=value.nodes.find(n=>this.pathKey(n.path)===this.pathKey(file));
-    if(!node){if(parentId&&!value.nodes.some(n=>n.id===parentId))throw new Error('上级页面已不存在。');node={id:crypto.randomUUID(),name:String(name||'未命名页面').slice(0,100),path:path.resolve(file),parentId,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),alias:false};value.nodes.push(node);}
+    if(!node){if(parentId&&!value.nodes.some(n=>n.id===parentId))throw new Error('上级页面已不存在。');node={id:crypto.randomUUID(),name:String(name||'未命名页面').slice(0,100),path:path.resolve(file),parentId,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),alias:false};const parent=value.nodes.find(n=>n.id===parentId);if(parent?.bundleId)node.bundleId=parent.bundleId;value.nodes.push(node);}
     else{if(!node.alias)node.name=String(name||node.name).slice(0,100);node.updatedAt=new Date().toISOString();}
     return {...node};
   });}
@@ -43,6 +43,29 @@ class PageLibrary {
   });}
   remove(id){return this.mutate(value=>{const node=value.nodes.find(n=>n.id===id);if(!node)throw new Error('页面已不存在。');for(const child of value.nodes)if(child.parentId===id)child.parentId=node.parentId;value.nodes=value.nodes.filter(n=>n.id!==id);value.links=(value.links||[]).filter(link=>link.sourceId!==id&&link.targetId!==id);return true;});}
   async links(){await this.queue.catch(()=>{});return (await this.read()).links||[];}
+  importBundle(bundle){return this.mutate(async value=>{
+    if(value.nodes.length+bundle.nodes.length>5000||(value.links||[]).length+bundle.links.length>10000)throw new Error('导入后页面或关系数量超限。');
+    const bundleId=crypto.randomUUID(),map=new Map(bundle.nodes.map(node=>[node.id,crypto.randomUUID()]));
+    const now=new Date().toISOString(),nodes=[];
+    // 所有页面落入全新目录；目录清单最后一次性提交，失败不覆盖现有页面。
+    for(const node of bundle.nodes){const id=map.get(node.id),file=path.join(this.directory,'bundles',bundleId,id+'.studio.json');await atomicWrite(file,JSON.stringify(validateProject(node.project)));nodes.push({id,name:node.name,parentId:node.parentId?map.get(node.parentId):null,path:file,alias:true,createdAt:now,updatedAt:now,bundleId});}
+    await atomicWrite(path.join(this.directory,'bundles',bundleId,'source.json'),JSON.stringify(bundle.sources||{}));
+    const links=bundle.links.map(link=>({...link,id:crypto.randomUUID(),sourceId:map.get(link.sourceId),targetId:map.get(link.targetId)}));
+    value.nodes.push(...nodes);value.links=(value.links||[]).concat(links);value.bundles??=[];
+    value.bundles.push({id:bundleId,name:bundle.name,entryId:map.get(bundle.entryId)});
+    return {bundleId,entryId:map.get(bundle.entryId),pages:nodes.length,links:links.length,name:bundle.name};
+  });}
+  async bundleSnapshot(selectedId){
+    await this.queue.catch(()=>{});const value=await this.read(),selected=value.nodes.find(node=>node.id===selectedId),group=(value.bundles||[]).find(item=>item.id===selected?.bundleId);
+    const nodes=group?value.nodes.filter(node=>node.bundleId===group.id):value.nodes;
+    if(!nodes.length)throw new Error('当前没有可保存的页面。');
+    const ids=new Set(nodes.map(node=>node.id));
+    const links=(value.links||[]).filter(link=>ids.has(link.sourceId));
+    if(links.some(link=>!ids.has(link.targetId)))throw new Error('此工程连接到了包外页面，请先将相关页面加入同一工程，或取消选择后保存全部页面。');
+    const sources=group?JSON.parse(await fs.readFile(path.join(this.directory,'bundles',group.id,'source.json'),'utf8')):{};
+    if(!group)for(const bundle of value.bundles||[]){if(!nodes.some(node=>node.bundleId===bundle.id))continue;const attached=JSON.parse(await fs.readFile(path.join(this.directory,'bundles',bundle.id,'source.json'),'utf8'));for(const [name,content]of Object.entries(attached))sources['source/imports/'+bundle.id+'/'+name.slice(7)]=content;}
+    return {name:group?.name||'我的 HTML 工程',entryId:ids.has(group?.entryId)?group.entryId:nodes[0].id,nodes:await Promise.all(nodes.map(async node=>({id:node.id,name:node.name,parentId:ids.has(node.parentId)?node.parentId:null,project:(await readProject(node.path)).project}))),links,sources};
+  }
   connect(input){return this.mutate(value=>{
     if(!input||!value.nodes.some(n=>n.id===input.sourceId)||!value.nodes.some(n=>n.id===input.targetId))throw new Error('请选择有效的起点和目标页面。');
     if(typeof input.elementId!=='string'||!input.elementId.trim()||input.elementId.length>200)throw new Error('请选择带唯一 ID 的触发元素。');
