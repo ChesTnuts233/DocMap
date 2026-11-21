@@ -13,6 +13,7 @@ const { applyDesign } = require('../scripts/apply-ui-design.cjs');
     await app.evaluate(({dialog})=>{dialog.showMessageBox=async()=>({response:0});});
   }
   async function stop(){if(app){await app.evaluate(({app})=>app.exit(0)).catch(()=>{});await app.close().catch(()=>{});app=null;}}
+  async function capture(file){const win=await app.browserWindow(page);const png=await win.evaluate(async win=>(await win.webContents.capturePage(undefined,{stayHidden:true,stayAwake:true})).toPNG().toString('base64'));assert.ok(png.length>1000);await fs.writeFile(file,Buffer.from(png,'base64'));}
   async function openDesign(screen) {
     await page.locator('#home-design').click();await page.locator('[data-design-screen='+screen+']').click();
     await page.locator('#design-bar').waitFor();
@@ -44,7 +45,7 @@ const { applyDesign } = require('../scripts/apply-ui-design.cjs');
     assert.match(await page.locator('#status').textContent(),/插槽/);assert.equal((await canvas.locator('#editor').textContent()).trim(),'');
     await canvas.locator('.brand strong').click();await page.locator('#prompt').fill('字号 23px');await page.locator('#apply').click();await page.locator('#review-apply').waitFor();await page.locator('#review-apply').click();
     assert.equal(await canvas.locator('.brand strong').evaluate(el=>getComputedStyle(el).fontSize),'23px');
-    await fs.mkdir(path.join(root,'test-results'),{recursive:true});await page.screenshot({path:path.join(root,'test-results/design-workspace.png')});
+    await fs.mkdir(path.join(root,'test-results'),{recursive:true});await capture(path.join(root,'test-results/design-workspace.png'));
     // 父容器删除也必须回滚，不能间接丢掉插槽和绑定。
     await canvas.locator('.brand strong').click();await page.locator('#delete-element').click();
     assert.equal(await canvas.locator('.brand strong').count(),1);
@@ -87,7 +88,7 @@ const { applyDesign } = require('../scripts/apply-ui-design.cjs');
     assert.equal(await page.locator('.brand strong').evaluate(el=>getComputedStyle(el).color),'rgb(120, 55, 180)');
     await page.frameLocator('.gjs-frame').locator('h1').first().click();assert.match(await page.locator('#selection-count').textContent(),/1/);
     assert.equal(await page.locator('.gjs-frame').count(),1);
-    await fs.mkdir(path.join(root,'test-results'),{recursive:true});await page.screenshot({path:path.join(root,'test-results/design-candidate.png')});
+    await fs.mkdir(path.join(root,'test-results'),{recursive:true});await capture(path.join(root,'test-results/design-candidate.png'));
     assert.deepEqual(errors,[]);
     console.log('PASS 隔离源码接入设计包后真实 Editor 启动，新外观与原画布点选同时生效');
   } catch(error) {

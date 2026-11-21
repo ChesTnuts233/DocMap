@@ -22,7 +22,7 @@ const {decode}=require('../electron/editorhtml.cjs');
     const home=nodes.find(n=>n.name.includes('节点图')||n.name.includes('首页')),workspace=nodes.find(n=>n.name.includes('工作台')),code=nodes.find(n=>n.name==='页面代码');
     assert.equal(workspace.parentId,home.id);assert.ok(links.some(l=>l.sourceId===workspace.id&&l.elementId==='back-home'&&l.targetId===home.id));
     await select(workspace.id);await page.locator('#relation-mode').click();await page.locator('.relation-edge').first().waitFor();
-    await fs.mkdir(path.join(root,'test-results'),{recursive:true});await page.screenshot({path:path.join(root,'test-results/editorhtml-graph.png')});
+    await fs.mkdir(path.join(root,'test-results'),{recursive:true});const win=await app.browserWindow(page);const png=await win.evaluate(async win=>(await win.webContents.capturePage(undefined,{stayHidden:true,stayAwake:true})).toPNG().toString('base64'));assert.ok(png.length>1000);await fs.writeFile(path.join(root,'test-results/editorhtml-graph.png'),Buffer.from(png,'base64'));
     await page.locator('#relation-mode').click();await select(code.id);
     await page.locator('.home-node[data-node-id="'+code.id+'"] .home-node-open').click();await page.locator('body[data-view=editor]').waitFor();
     const canvas=page.frameLocator('.gjs-frame');await canvas.locator('#code-dialog h2').click();await page.locator('#tab-properties').click();await page.locator('#prop-text').fill('我的新版代码面板');await page.locator('#properties-apply').click();
