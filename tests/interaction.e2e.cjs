@@ -16,7 +16,7 @@ const {PageLibrary}=require('../electron/library.cjs');
   async function connect(source,element,target,label){await focus(source);await page.locator('#relation-add').click();await page.locator('#relation-element').selectOption(element);await page.locator('#relation-label').fill(label);await page.locator('#relation-target').selectOption(target);await page.locator('#relation-save').click();await page.locator('#relation-dialog').waitFor({state:'hidden'});}
   async function preview(){const opened=app.waitForEvent('window');await page.locator('#relation-preview').click();const result=await opened;result.setDefaultTimeout(20000);result.on('pageerror',e=>errors.push(e.message));const win=await app.browserWindow(result);await win.evaluate(window=>window.showInactive());return result;}
   try{
-    await launch();await page.locator('.home-node[data-node-id="'+a.id+'"] .home-node-open').click();
+    await launch();await page.locator('.home-node[data-node-id="'+a.id+'"] .home-node-open').dblclick();
     const button=page.frameLocator('.gjs-frame').getByRole('button',{name:'查看详情'});await button.click();await page.locator('#connect-page').click();
     await page.locator('#relation-label').fill('查看详情');await page.locator('#relation-target').selectOption(b.id);await page.locator('#relation-save').click();await page.locator('#relation-dialog').waitFor({state:'hidden'});
     const first=(await list())[0];assert.equal(first.targetId,b.id);assert.ok(first.elementId);assert.ok((await fs.readFile(a.path,'utf8')).includes(first.elementId));

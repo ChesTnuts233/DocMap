@@ -52,7 +52,7 @@ const { applyDesign } = require('../scripts/apply-ui-design.cjs');
     await page.locator('#save-project').click();await home();
     const nodes=(await page.evaluate(()=>window.studio.libraryList())).data;const workspace=nodes.find(n=>n.name.includes('工作台'));
     const saved=JSON.parse(await fs.readFile(workspace.path,'utf8'));assert.equal(saved.uiDesign.screenId,'workspace');
-    await page.locator('.home-node[data-node-id="'+workspace.id+'"] .home-node-open').click();await page.locator('#design-bar').waitFor();
+    await page.locator('.home-node[data-node-id="'+workspace.id+'"] .home-node-open').dblclick();await page.locator('#design-bar').waitFor();
     assert.match(await canvas.locator('.brand strong').textContent(),/NEXT/);
     console.log('PASS 契约破坏回滚、AI 演示保护插槽与修改样式、撤销重做、保存与节点重开保留来源');
     const handoff=path.join(run,'workspace.studio-ui.json');

@@ -23,8 +23,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=r
     await page.locator('.home-node[data-node-id="'+parent.id+'"] .home-node-footer button').last().click();assert.equal(await page.locator('.home-node[data-node-id="'+child.id+'"]').count(),0);
     await page.locator('#home-search').fill('流程说明');await page.locator('#home-search-results button').click();assert.equal(await page.locator('.home-node[data-node-id="'+child.id+'"]').isVisible(),true);
     const zoom=await page.locator('#home-zoom-label').textContent();await page.locator('#home-zoom-in').click();assert.notEqual(await page.locator('#home-zoom-label').textContent(),zoom);await page.locator('#home-fit').click();
-    await page.locator('.home-node[data-node-id="'+child.id+'"] .home-node-open').click();await page.locator('body[data-view=editor]').waitFor();assert.equal(await page.locator('#project-name').inputValue(),'业务流程');await home();
-    console.log('PASS 导图折叠、搜索定位并展开、缩放、点击节点进入编辑器');
+    await page.locator('.home-node[data-node-id="'+child.id+'"] .home-node-open').dblclick();await page.locator('body[data-view=editor]').waitFor();assert.equal(await page.locator('#project-name').inputValue(),'业务流程');await home();
+    console.log('PASS 导图折叠、搜索定位并展开、缩放、双击节点进入编辑器');
     const imported=path.join(run,'source.html');await fs.writeFile(imported,'<html><head><title>导入页面</title><style>h1{color:rgb(90,40,20)}</style></head><body><h1 id="imported">导入内容</h1></body></html>');
     await app.evaluate(({dialog},file)=>{dialog.showOpenDialog=async()=>({canceled:false,filePaths:[file]});},imported);
     await page.locator('#home-import').click();await page.locator('#report-dialog').waitFor();assert.equal(await page.frameLocator('.gjs-frame').locator('#imported').textContent(),'导入内容');assert.equal(await page.frameLocator('.gjs-frame').locator('#imported').evaluate(el=>getComputedStyle(el).color),'rgb(90, 40, 20)');await page.locator('[data-close=report-dialog]').click();await home();
@@ -32,7 +32,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=r
     await fs.mkdir(path.join(root,'test-results'),{recursive:true});const png=await app.evaluate(async({BrowserWindow})=>(await BrowserWindow.getAllWindows()[0].webContents.capturePage(undefined,{stayHidden:true,stayAwake:true})).toPNG().toString('base64'));await fs.writeFile(path.join(root,'test-results/homepage.png'),Buffer.from(png,'base64'));
     console.log('PASS HTML 导入后自动建节点、样式保留、重启后页面和层级恢复');
     await select(parent.id);await choice(1);await page.locator('#home-remove').click();await page.waitForFunction(async()=> (await window.studio.libraryList()).data.length===2);assert.ok(await fs.stat(parent.path));assert.equal((await list()).find(n=>n.id===child.id).parentId,null);
-    await fs.rename(child.path,child.path+'.moved');await stop();await launch();assert.equal((await list()).find(n=>n.id===child.id).missing,true);await page.locator('.home-node[data-node-id="'+child.id+'"] .home-node-open').click();await page.locator('#home-status').filter({hasText:'移动或删除'}).waitFor();assert.equal(await page.locator('body').getAttribute('data-view'),'home');assert.deepEqual(errors,[]);
+    await fs.rename(child.path,child.path+'.moved');await stop();await launch();assert.equal((await list()).find(n=>n.id===child.id).missing,true);await page.locator('.home-node[data-node-id="'+child.id+'"] .home-node-open').dblclick();await page.locator('#home-status').filter({hasText:'移动或删除'}).waitFor();assert.equal(await page.locator('body').getAttribute('data-view'),'home');assert.deepEqual(errors,[]);
     console.log('PASS 移除节点不删除文件、子页面提升、缺失文件提示、无页面异常');
   }catch(error){if(page&&!page.isClosed())console.error('首页状态：',await page.locator('#home-status').textContent().catch(()=>''));throw error;}finally{await stop();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
