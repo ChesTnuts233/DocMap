@@ -1,4 +1,8 @@
-# HTML Studio 1.4 · 在 Editor 中设计 Editor（Windows）
+# HTML Studio 1.5 · .editorhtml 整体前端工程（Windows）
+
+新增真正的 ZIP 工程文件 **.editorhtml**：包含多页面可编辑数据、HTML 快照、节点层级和交互关系。打开随交付提供的 **HTML-Editor-Frontend-1.5.0.editorhtml**，即可把 Editor 自身的 12 个界面节点整体放入首页编辑；改好后保存工程包交给 agent。首页同时支持“打开 .editorhtml 工程 / 保存工程包 / 打包全部页面 / 导出 Editor 前端工程”。格式、保存范围与接入方法见 [EDITORHTML.md](docs/EDITORHTML.md)。
+
+1.5 Windows 安装包位于 release/HTML-Studio-Setup-1.5.0-x64.exe；旧版说明与安装包保留。
 
 首页新增 **设计 Editor 界面**，可把真实的工作台、节点图首页、模型设置作为设计节点打开。支持点选、多选、AI 与手工修改，保留动态画布插槽；保存后继续编辑，或导出 .studio-ui.json 交给 agent 接入真正的新版本。完整操作、模板映射与接入命令见 [Editor 界面设计工作流](docs/EDITOR-UI-DESIGN.md)。
 
