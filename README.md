@@ -1,6 +1,8 @@
-# HTML Studio 1.5 · .editorhtml 整体前端工程（Windows）
+# HTML Studio 1.5.1 · 点击选中与画布框选（Windows）
 
-新增真正的 ZIP 工程文件 **.editorhtml**：包含多页面可编辑数据、HTML 快照、节点层级和交互关系。打开随交付提供的 **HTML-Editor-Frontend-1.5.0.editorhtml**，即可把 Editor 自身的 12 个界面节点整体放入首页编辑；改好后保存工程包交给 agent。首页同时支持“打开 .editorhtml 工程 / 保存工程包 / 打包全部页面 / 导出 Editor 前端工程”。格式、保存范围与接入方法见 [EDITORHTML.md](docs/EDITORHTML.md)。
+页面编辑画布与节点图现在都支持点击选中和拖动框选。节点单击不再进入编辑器，双击或右侧“打开编辑”进入；节点图空白拖动框选，空格＋拖动或中键平移。Ctrl / Command / Shift 可追加选择。页面框选选中完整包围的元素，并支持批量属性与 AI 修改。安装包：release/HTML-Studio-Setup-1.5.1-x64.exe，详细边界与验证见 [选择交互验收](docs/ACCEPTANCE-1.5.1.md)。
+
+新增真正的 ZIP 工程文件 **.editorhtml**：包含多页面可编辑数据、HTML 快照、节点层级和交互关系。打开随交付提供的 **HTML-Editor-Frontend-1.5.1.editorhtml**，即可把 Editor 自身的 12 个界面节点整体放入首页编辑；改好后保存工程包交给 agent。首页同时支持“打开 .editorhtml 工程 / 保存工程包 / 打包全部页面 / 导出 Editor 前端工程”。格式、保存范围与接入方法见 [EDITORHTML.md](docs/EDITORHTML.md)。
 
 1.5 Windows 安装包位于 release/HTML-Studio-Setup-1.5.0-x64.exe；旧版说明与安装包保留。
 
@@ -12,7 +14,7 @@
 
 新增“元素点击 → 目标页面”的连接：在编辑器选中按钮点击“连接页面”，或在首页选择已保存页面中的元素。首页切换“交互关系图”查看出口，点击连线修改。支持多出口、返回、循环，预览关联页面并导出为一个可独立打开的 HTML。完整操作和行为边界见 docs/INTERACTIONS.md。
 
-启动后以思维导图管理所有页面：新建、导入 HTML、搜索、调整父子层级，点击节点进入现有编辑器。修改后可保存并返回首页，页面和层级在重启后保留。使用和数据位置见 docs/HOMEPAGE.md。
+启动后以思维导图管理所有页面：新建、导入 HTML、搜索、调整父子层级，单击节点选中、双击进入编辑器。修改后可保存并返回首页，页面和层级在重启后保留。使用和数据位置见 docs/HOMEPAGE.md。
 
 本次 1.3 安装包属于 Windows 分支；Mac 最新 1.1.3 的模型列表、钥匙串修复等需保留后再合并首页与交互图改动，当前尚未完成 Mac 合并/构建。不要用本源码包直接覆盖 Mac 最新工程。
 
