@@ -1,5 +1,7 @@
 # HTML Studio 1.5.1 · 点击选中与画布框选（Windows）
 
+dev 源码新增 [Cindy 右侧实时页面预览](docs/CINDY-LIVE-PREVIEW.md)：在 Editor 的“文件 → Cindy 实时预览”获取本机地址，在 Cindy 右侧浏览器查看；修改自动同步，暂停后可用 Cindy 原生评论和截图。此改动尚未包含在原 1.5.1 安装包中。
+
 页面编辑画布与节点图现在都支持点击选中和拖动框选。节点单击不再进入编辑器，双击或右侧“打开编辑”进入；节点图空白拖动框选，空格＋拖动或中键平移。Ctrl / Command / Shift 可追加选择。页面框选选中完整包围的元素，并支持批量属性与 AI 修改。安装包：release/HTML-Studio-Setup-1.5.1-x64.exe，详细边界与验证见 [选择交互验收](docs/ACCEPTANCE-1.5.1.md)。
 
 新增真正的 ZIP 工程文件 **.editorhtml**：包含多页面可编辑数据、HTML 快照、节点层级和交互关系。打开随交付提供的 **HTML-Editor-Frontend-1.5.1.editorhtml**，即可把 Editor 自身的 12 个界面节点整体放入首页编辑；改好后保存工程包交给 agent。首页同时支持“打开 .editorhtml 工程 / 保存工程包 / 打包全部页面 / 导出 Editor 前端工程”。格式、保存范围与接入方法见 [EDITORHTML.md](docs/EDITORHTML.md)。
