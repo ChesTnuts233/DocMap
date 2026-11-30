@@ -28,7 +28,8 @@
     "pretest": "node scripts/build-views.cjs",
     "test:design": "node scripts/build-views.cjs && node tests/design.e2e.cjs",
     "test:archive": "node scripts/build-views.cjs && node tests/archive.e2e.cjs",
-    "test:selection": "node scripts/build-views.cjs && node tests/selection.e2e.cjs"
+    "test:selection": "node scripts/build-views.cjs && node tests/selection.e2e.cjs",
+    "test:live-preview": "node scripts/build-views.cjs && node tests/live-preview.e2e.cjs"
   },
   "dependencies": {
     "fflate": "0.8.2",
