@@ -24,6 +24,7 @@
   let changedFields = new Set();
   let homeActive = true;
   let pickingGesture;
+  let livePreviewEnabled = false, livePreviewTimer;
   const connectButton=$('#connect-page');
   const editor = grapesjs.init({
     container: '#editor', height: '100%', width: 'auto', storageManager: false,
@@ -222,7 +223,41 @@
     revision++; window.studio.revision({ docId: documentState.id, revision }); updateFileState();
     clearTimeout(autoTimer); autoTimer = setTimeout(autosave, 700);
     if (pendingResult) discardPending();
+    queueLivePreview();
   }
+  function queueLivePreview() {
+    clearTimeout(livePreviewTimer);
+    if (!livePreviewEnabled || homeActive || !sessionReady) return;
+    livePreviewTimer = setTimeout(async () => {
+      if (!livePreviewEnabled || homeActive || !sessionReady) return;
+      try { await call(window.studio.livePreviewUpdate({ docId: documentState.id, page: getPage() })); }
+      catch (error) { status('实时预览未更新：' + error.message, true); }
+    }, 300);
+  }
+  // 兼容旧版自身界面设计模板：新增预览入口为可选控件，不改变旧契约。
+  $('#live-preview-start')?.addEventListener('click', async () => {
+    if (homeActive || !sessionReady) return;
+    const button = $('#live-preview-start'); button.disabled = true;
+    try {
+      const result = await call(window.studio.livePreviewStart({ docId: documentState.id, page: getPage() }));
+      livePreviewEnabled = true; if ($('#live-preview-stop')) $('#live-preview-stop').disabled = false;
+      showReport('Cindy 实时预览已开启', [
+        '在同一台电脑的 Cindy 右侧添加“浏览器”，粘贴下方地址。修改页面后自动同步，无需保存。',
+        '评论前先点击预览页右下角“暂停同步”；使用 Cindy 自带评论和截图。预览不执行页面脚本。',
+        '此地址仅在运行 Editor 的电脑有效；跨电脑不会自动转发。关闭 Editor 或停止预览后地址失效。'
+      ]);
+      const input = document.createElement('input'); input.id = 'live-preview-url'; input.readOnly = true; input.value = result.url;
+      input.setAttribute('aria-label', 'Cindy 实时预览地址'); input.style.width = '100%';
+      $('#report-content').append(input); input.focus(); input.select();
+      status('实时预览已开启；文件菜单可以重新查看地址或停止。');
+      // 启动等待期间若已有新编辑，再同步当前状态。
+      queueLivePreview();
+    } catch (error) { status(error.message, true); } finally { button.disabled = false; }
+  });
+  $('#live-preview-stop')?.addEventListener('click', async () => {
+    try { await call(window.studio.livePreviewStop()); livePreviewEnabled = false; clearTimeout(livePreviewTimer); $('#live-preview-stop').disabled = true; status('实时预览已停止。'); }
+    catch (error) { status(error.message, true); }
+  });
   async function autosave() {
     if (!sessionReady || !documentState) return;
     const payload = filePayload();

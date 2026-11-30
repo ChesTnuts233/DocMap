@@ -1,5 +1,8 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('studio', {
+  livePreviewStart: payload => ipcRenderer.invoke('live-preview:start', payload),
+  livePreviewUpdate: payload => ipcRenderer.invoke('live-preview:update', payload),
+  livePreviewStop: () => ipcRenderer.invoke('live-preview:stop'),
   bundleFrontend: () => ipcRenderer.invoke('bundle:frontend'),
   bundleFrontendExport: input => ipcRenderer.invoke('bundle:frontend-export',input),
   bundleSnapshot: selectedId => ipcRenderer.invoke('bundle:snapshot',selectedId),

@@ -11,6 +11,7 @@ const { importHtml } = require('./html.cjs');
 const vm = require('node:vm');
 const { menuTemplate } = require('./menu.cjs');
 const { PageLibrary } = require('./library.cjs');
+const livePreview = new (require('./live-preview.cjs').LivePreview)();
 const debugMode = !app.isPackaged && process.env.STUDIO_DEBUG === '1';
 if (process.env.STUDIO_TEST_USER_DATA) app.setPath('userData', path.resolve(process.env.STUDIO_TEST_USER_DATA));
 else if (debugMode && process.env.STUDIO_DEBUG_USER_DATA) app.setPath('userData', path.resolve(process.env.STUDIO_DEBUG_USER_DATA));
@@ -62,6 +63,9 @@ async function loadConfig() {
   } catch { config.apiKey = ''; config.rememberKey = false; }
 }
 function installHandlers() {
+  handle('live-preview:start', async payload => { ensureDocument(payload.docId); return livePreview.start(payload.page); });
+  handle('live-preview:update', payload => { ensureDocument(payload.docId); return livePreview.server ? livePreview.update(payload.page) : null; });
+  handle('live-preview:stop', async () => { await livePreview.stop(); return true; });
   const archive = require('./editorhtml.cjs');
   const bundleHash = value => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
   async function saveBundle(bundle) {
@@ -129,6 +133,7 @@ function installHandlers() {
   });
   handle('library:home', async payload => {
     if(!await canLeave(payload))return null;
+    livePreview.suspend();
     if(!payload.preserveRecovery)await store.write('recovery',null);
     return {document:nextDocument(),nodes:await library.list()};
   });
@@ -257,7 +262,7 @@ async function createMainWindow() {
     mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     mainWindow.webContents.on('will-navigate', event => event.preventDefault());
     mainWindow.on('close', event => { if (!forceClose) { event.preventDefault(); if (!closePending) { closePending = true; mainWindow.webContents.send('close:requested'); } } });
-    mainWindow.on('closed', () => { activeRequest?.abort(); for (const win of previews) win.close(); mainWindow = null; });
+    mainWindow.on('closed', () => { activeRequest?.abort(); livePreview.stop().catch(() => {}); for (const win of previews) win.close(); mainWindow = null; });
     await mainWindow.loadFile(indexPath);
     if (debugMode) {
       if (process.env.STUDIO_DEBUG_DEVTOOLS !== '0') {
