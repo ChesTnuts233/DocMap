@@ -1,5 +1,7 @@
 # HTML Studio 1.5.1 · 点击选中与画布框选（Windows）
 
+dev 源码已增加 **Canvas / HUB / HTML Editor 双工具入口**：节点图与编辑器分别运行在独立 Electron 进程，打开页面、生成 HTML 快照、回写节点信息均经真实 HUB 调度。`npm start` 使用新入口，`npm run start:legacy` 保留集成版。模块职责、能力接口、数据目录与启动配置见 [HUB 拆分架构](docs/HUB-SPLIT.md)。当前工作区已配置本机隔离 HUB；其他机器需要先配置配套 HUB CLI。现有安装包及打包脚本仍为旧集成版，双工具安装包尚未制作。
+
 dev 源码新增 [Cindy 右侧实时页面预览](docs/CINDY-LIVE-PREVIEW.md)：在 Editor 的“文件 → Cindy 实时预览”获取本机地址，在 Cindy 右侧浏览器查看；修改自动同步，暂停后可用 Cindy 原生评论和截图。此改动尚未包含在原 1.5.1 安装包中。
 
 页面编辑画布与节点图现在都支持点击选中和拖动框选。节点单击不再进入编辑器，双击或右侧“打开编辑”进入；节点图空白拖动框选，空格＋拖动或中键平移。Ctrl / Command / Shift 可追加选择。页面框选选中完整包围的元素，并支持批量属性与 AI 修改。安装包：release/HTML-Studio-Setup-1.5.1-x64.exe，详细边界与验证见 [选择交互验收](docs/ACCEPTANCE-1.5.1.md)。
@@ -24,7 +26,7 @@ dev 源码新增 [Cindy 右侧实时页面预览](docs/CINDY-LIVE-PREVIEW.md)：
 
 ## 安装和启动
 
-### Windows 源码 Debug
+### Windows 旧集成版源码 Debug
 
 在源码目录运行：
 
@@ -56,7 +58,7 @@ Windows 1.3 交付文件位于 release（旧版安装包保留）：
     npm ci
     npm start
 
-本工作区依赖已经安装，也可双击“启动编辑器.cmd”。首次安装依赖需要网络；默认演示模式和内置模板可离线运行。
+本工作区依赖与双工具 HUB 路径已经配置，也可双击“启动编辑器.cmd”。其他机器先按 [HUB 启动配置](docs/HUB-SPLIT.md) 配置 CLI，或运行 `npm run start:legacy` 使用旧集成版。首次安装依赖需要网络；默认演示模式和内置模板可离线运行。
 
 1.1 的构建按版本生成新的文件。Mac 源码运行方式同样是 npm ci、npm start，不要复制 Windows 的 node_modules。Apple Silicon 使用 npm run build:mac:arm64，Intel 使用 npm run build:mac:intel；npm run build:mac 默认构建当前 Mac 的原生架构。安装时将 DMG 中的 HTML Studio 拖入 Applications。
 
