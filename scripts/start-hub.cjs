@@ -19,7 +19,7 @@ const run=promisify(execFile),root=path.resolve(__dirname,'..');
   const hub=async(...args)=>{const result=await run(executable,[...args,'--json'],{env,windowsHide:true,timeout:150000,maxBuffer:4*1024*1024});return JSON.parse(result.stdout);};
   if(process.argv.includes('--stop')) { await hub('stop');console.log('已停止此配置指定的 HUB：'+hubHome);return; }
   const prepared=await prepare(dir);
-  for(const role of ['kanban','editor']) {const tool=path.join(prepared.tools,role);await hub('dev','validate',tool);await hub('dev','link',tool);}
+  for(const role of ['kanban','editor']) {const tool=path.join(prepared.tools,role);await hub('dev','validate',tool);await hub('install',tool);await hub('dev','link',tool);}
   await fs.writeFile(configFile,JSON.stringify({executable,hubHome},null,2));
   console.log('两份开发工具已登记。HUB_HOME：'+hubHome);
   if(process.argv.includes('--prepare-only'))return;

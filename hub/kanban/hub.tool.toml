@@ -2,6 +2,8 @@
 id = "dev.kanban.app"
 name = "Kanban"
 version = "1.0.0"
+description = "Kanban 思维导图与节点画布"
+icon = "icon.svg"
 platforms = ["windows", "macos"]
 
 [runtime]

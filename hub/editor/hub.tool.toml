@@ -2,6 +2,8 @@
 id = "dev.kanban.editor"
 name = "HTML Editor"
 version = "1.0.0"
+description = "HTML 可视化页面编辑器"
+icon = "icon.svg"
 platforms = ["windows", "macos"]
 
 [runtime]
