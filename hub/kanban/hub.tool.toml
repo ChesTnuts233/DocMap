@@ -1,6 +1,6 @@
 [tool]
-id = "dev.docmap.canvas"
-name = "DocMap canvas"
+id = "dev.kanban.app"
+name = "Kanban"
 version = "1.0.0"
 platforms = ["windows", "macos"]
 
@@ -30,20 +30,20 @@ output = "schemas/library.output.json"
 timeout_ms = 120000
 
 [[requires]]
-capability = "dev.docmap.editor.open"
+capability = "dev.kanban.editor.open"
 version = "^1"
 optional = true
 
 [[requires]]
-capability = "dev.docmap.editor.render"
+capability = "dev.kanban.editor.render"
 version = "^1"
 optional = true
 
 [[requires]]
-capability = "dev.docmap.canvas.keepalive"
+capability = "dev.kanban.app.keepalive"
 version = "^1"
 optional = true
 
 [events]
 publishes = []
-subscribes = ["dev.docmap.editor.saved"]
+subscribes = ["dev.kanban.editor.saved"]

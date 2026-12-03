@@ -10,20 +10,20 @@ const run = promisify(execFile);
 async function port() {const s=net.createServer();await new Promise(r=>s.listen(0,'127.0.0.1',r));const p=s.address().port;await new Promise(r=>s.close(r));return p;}
 (async()=>{
   const hubBin=process.env.HUB_EXECUTABLE;if(!hubBin)throw Error('请设置 HUB_EXECUTABLE');
-  const dir=path.resolve('.runtime-test','mindmap-'+Date.now()),canvasPort=await port(),editorPort=await port();
-  await prepare(dir,{test:true,canvasPort,editorPort});
+  const dir=path.resolve('.runtime-test','kanban-'+Date.now()),kanbanPort=await port(),editorPort=await port();
+  await prepare(dir,{test:true,kanbanPort,editorPort});
   const env={...process.env,HUB_HOME:path.join(dir,'hub-home'),HUB_NODE:process.execPath};
   const hub=async(...args)=>JSON.parse((await run(hubBin,[...args,'--json'],{env,windowsHide:true,timeout:150000,maxBuffer:4*1024*1024})).stdout);
   const invoke=(name,input={})=>hub('call',name,'--input',JSON.stringify(input));
   let browser,editorBrowser;const errors=[];
   try {
-    for(const role of ['canvas','editor']){await hub('dev','validate',path.join(dir,'tools',role));await hub('dev','link',path.join(dir,'tools',role));}
-    await invoke('dev.docmap.canvas.open');browser=await chromium.connectOverCDP('http://127.0.0.1:'+canvasPort);
-    let page=browser.contexts()[0].pages().find(p=>p.url().endsWith('/canvas.html'));page.on('pageerror',e=>errors.push(e.message));
+    for(const role of ['kanban','editor']){await hub('dev','validate',path.join(dir,'tools',role));await hub('dev','link',path.join(dir,'tools',role));}
+    await invoke('dev.kanban.app.open');browser=await chromium.connectOverCDP('http://127.0.0.1:'+kanbanPort);
+    let page=browser.contexts()[0].pages().find(p=>p.url().endsWith('/kanban.html'));page.on('pageerror',e=>errors.push(e.message));
     await page.locator('body[data-ready=true]').waitFor();
     assert.equal(await page.locator('#map button').count(),0);assert.equal(await page.evaluate(()=>typeof grapesjs),'undefined');
-    const state=()=>page.evaluate(()=>window.docmap.state());
-    const idle=()=>page.evaluate(()=>window.docmap.idle());
+    const state=()=>page.evaluate(()=>window.kanban.state());
+    const idle=()=>page.evaluate(()=>window.kanban.idle());
     async function context(target,label){await target.click({button:'right'});await page.getByRole('menuitem',{name:label,exact:true}).click();await idle();}
     async function name(text){await page.locator('.rename').waitFor();await page.locator('.rename').fill(text);await page.locator('.rename').press('Enter');await idle();}
     await context(page.locator('#map'),'新建主题');await name('项目构想');
@@ -33,7 +33,7 @@ async function port() {const s=net.createServer();await new Promise(r=>s.listen(
     await context(card(rootId),'新建子主题');await name('页面体验');
     const thirdId=(await state()).nodes.find(n=>n.name==='页面体验').id;
     assert.equal((await state()).nodes.filter(n=>n.parentId===rootId).length,2);
-    assert.equal((await hub('status')).connected_tools.includes('dev.docmap.editor'),false);
+    assert.equal((await hub('status')).connected_tools.includes('dev.kanban.editor'),false);
     console.log('PASS 纯画布、右键创建父子主题，创建过程不启动 Editor');
     // 真实鼠标拖动，位置必须落盘。
     const b=await card(childId).boundingBox();await page.mouse.move(b.x+40,b.y+25);await page.mouse.down();await page.mouse.move(b.x+130,b.y-45,{steps:10});await page.mouse.up();await idle();
@@ -52,7 +52,7 @@ async function port() {const s=net.createServer();await new Promise(r=>s.listen(
     const reparented=(await state()).nodes.find(n=>n.id===childId),parent=(await state()).nodes.find(n=>n.id===thirdId);
     assert.equal(reparented.parentId,thirdId);assert.ok(reparented.x>=parent.x+200);
     await page.keyboard.press('Control+z');await idle();assert.equal((await state()).nodes.find(n=>n.id===childId).parentId,rootId);
-    await page.evaluate(()=>window.docmap.fit());
+    await page.evaluate(()=>window.kanban.fit());
     const boxes=await page.locator('.topic').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom};}));
     await page.mouse.move(Math.min(...boxes.map(b=>b.x))-25,Math.min(...boxes.map(b=>b.y))-25);await page.mouse.down();await page.mouse.move(Math.max(...boxes.map(b=>b.right))+25,Math.max(...boxes.map(b=>b.bottom))+25,{steps:12});await page.mouse.up();
     assert.equal(await page.locator('.topic.selected').count(),3);
@@ -60,21 +60,21 @@ async function port() {const s=net.createServer();await new Promise(r=>s.listen(
     await page.keyboard.down('Space');await page.mouse.move(70,100);await page.mouse.down();await page.mouse.move(130,135,{steps:8});await page.mouse.up();await page.keyboard.up('Space');
     assert.notEqual(await page.locator('#board').getAttribute('style'),transform);
     await page.keyboard.press('Control+s');await idle();
-    await page.evaluate(()=>window.docmap.fit());
+    await page.evaluate(()=>window.kanban.fit());
     console.log('PASS 拖动调整父级并自动避让、框选、多选和空格平移');
     // 属性弹窗与真实 HUB 编辑器调用。
     await card(rootId).click();await context(card(rootId),'节点属性…');await page.locator('#node-color').selectOption('blue');await page.locator('#node-note').fill('用清晰的结构组织页面');await page.locator('#properties-form button[type=submit]').click();await idle();
-    await context(card(thirdId),'打开 HTML 编辑器');await page.waitForFunction(()=>window.docmap.state().nodes.some(n=>n.pageId),null,{timeout:60000});
+    await context(card(thirdId),'打开 HTML 编辑器');await page.waitForFunction(()=>window.kanban.state().nodes.some(n=>n.pageId),null,{timeout:60000});
     editorBrowser=await chromium.connectOverCDP('http://127.0.0.1:'+editorPort);const editor=editorBrowser.contexts()[0].pages().find(p=>p.url().endsWith('/editor.html'));assert.ok(editor);
     assert.equal((await state()).nodes.length,3);assert.equal((await state()).nodes.find(n=>n.id===thirdId).pageId.length>0,true);
     console.log('PASS 节点经真实 HUB 打开独立 Editor，关联原节点且无重复节点');
     const saved=await state();await page.reload();await page.locator('body[data-ready=true]').waitFor();assert.deepEqual((await state()).nodes,saved.nodes);
     assert.deepEqual((await state()).edges,saved.edges);assert.equal((await state()).nodes.find(n=>n.id===childId).x,moved.x);
-    await page.evaluate(()=>window.docmap.fit());
-    await fs.mkdir('test-results/mindmap',{recursive:true});await page.screenshot({path:'test-results/mindmap/canvas-desktop.png'});
-    await page.setViewportSize({width:540,height:400});await page.evaluate(()=>window.docmap.fit());await page.screenshot({path:'test-results/mindmap/canvas-compact.png'});
+    await page.evaluate(()=>window.kanban.fit());
+    await fs.mkdir('test-results/kanban',{recursive:true});await page.screenshot({path:'test-results/kanban/kanban-desktop.png'});
+    await page.setViewportSize({width:540,height:400});await page.evaluate(()=>window.kanban.fit());await page.screenshot({path:'test-results/kanban/kanban-compact.png'});
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     assert.deepEqual(errors,[]);console.log('PASS 重载保留节点位置、颜色、备注和连线；桌面及小窗口截图完成');
-    await fs.writeFile('test-results/mindmap/receipt.json',JSON.stringify({passed:true,hubHome:env.HUB_HOME,nodes:saved.nodes.length,edges:saved.edges.length,errors},null,2));
+    await fs.writeFile('test-results/kanban/receipt.json',JSON.stringify({passed:true,hubHome:env.HUB_HOME,nodes:saved.nodes.length,edges:saved.edges.length,errors},null,2));
   } finally {await editorBrowser?.close().catch(()=>{});await browser?.close().catch(()=>{});await hub('stop').catch(()=>{});}
 })().catch(error=>{console.error(error);process.exitCode=1;});

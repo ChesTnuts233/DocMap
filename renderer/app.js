@@ -322,7 +322,7 @@
     if(page){await createHomePage(page.name,null,page);showReport('HTML 导入报告',['页面已加入首页，支持的资源已内嵌。',...page.warnings]);}
   }
   async function goHome() {
-    if(toolMode) { try { await call(window.studio.toolCanvas()); } catch(error) { status(error.message,true); } return; }
+    if(toolMode) { try { await call(window.studio.toolKanban()); } catch(error) { status(error.message,true); } return; }
     if(fileBusy||homeActive)return;fileBusy=true;clearTimeout(autoTimer);
     try {
       const result=await call(window.studio.libraryHome({...filePayload(),preserveRecovery:!sessionReady}));
@@ -689,7 +689,7 @@
       });
       if(homeActive)document.title='我的页面 — HTML Studio';
       document.body.dataset.ready = 'true';
-      if (toolMode) { $('#back-home').textContent = '打开节点图'; await call(window.studio.toolReady()); }
+      if (toolMode) { $('#back-home').textContent = '打开 Kanban'; await call(window.studio.toolReady()); }
     } catch (error) { status(error.message, true); }
   });
   if (toolMode) {

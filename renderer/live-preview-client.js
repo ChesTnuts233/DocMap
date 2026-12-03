@@ -3,10 +3,10 @@
   const script = document.currentScript;
   const base = new URL('.', script.src);
   const version = Number(script.dataset.version);
-  const key = 'docmap-preview:' + base.pathname;
+  const key = 'studio-preview:' + base.pathname;
   let paused = false, hidden = false, polling = false;
   try { paused = sessionStorage.getItem(key + ':paused') === 'true'; hidden = sessionStorage.getItem(key + ':hidden') === 'true'; } catch {}
-  const host = document.createElement('docmap-preview-controls');
+  const host = document.createElement('studio-preview-controls');
   host.style.cssText = 'all:initial!important;position:fixed!important;right:12px!important;bottom:12px!important;z-index:2147483647!important;display:block!important;max-width:calc(100vw - 24px)!important';
   const shadow = host.attachShadow({ mode: 'open' });
   shadow.innerHTML = '<style>:host{font:13px system-ui}section{font:13px system-ui;color:#183b32;background:#fff;border:1px solid #aaa;border-radius:10px;padding:10px;box-shadow:0 3px 18px #0002;max-width:360px}p{margin:0 0 8px;line-height:1.5}div{display:flex;gap:8px;flex-wrap:wrap}button{font:inherit;cursor:pointer;padding:6px 10px;border:1px solid #aaa;border-radius:6px;background:#f4f6f4;color:#183b32}[hidden]{display:none}</style><section><p role="status"></p><div><button id="pause"></button><button id="hide">隐藏工具条，准备截图</button></div><p style="font-size:11px;margin-top:8px">评论前请暂停同步；在 Cindy 顶部点击“评论”或“截图”。Esc 显示工具条。</p></section>';

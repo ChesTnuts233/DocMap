@@ -18,7 +18,7 @@ async function vendorSdk(source) {
 async function prepare(directory, options = {}) {
   const data = path.join(directory, 'data'), exchange = path.join(directory, 'exchange');
   await fs.mkdir(exchange, { recursive: true });
-  for (const role of ['canvas', 'editor']) {
+  for (const role of ['kanban', 'editor']) {
     const dest = path.join(directory, 'tools', role); await fs.mkdir(dest, { recursive: true });
     await fs.cp(path.join(root, 'hub', role), dest, { recursive: true });
     const config = { data, exchange, electron: require('electron'), test: Boolean(options.test), debugPort: options.test ? options[role + 'Port'] : undefined, inspectPort: options.test ? options[role + 'InspectPort'] : undefined };
@@ -28,7 +28,7 @@ async function prepare(directory, options = {}) {
 }
 if (require.main === module) (async () => {
   if (process.argv.includes('--sdk')) await vendorSdk(path.resolve(process.argv[process.argv.indexOf('--sdk') + 1]));
-  const dir = path.resolve(process.argv[2] || '.runtime-test/hub-dev');
+  const dir = path.resolve(process.argv[2] || '.runtime-test/kanban-hub-dev');
   console.log(JSON.stringify(await prepare(dir), null, 2));
 })().catch(error => { console.error(error.message); process.exitCode = 1; });
 module.exports = { prepare, vendorSdk };

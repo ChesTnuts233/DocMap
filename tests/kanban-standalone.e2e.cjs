@@ -5,7 +5,7 @@ const path = require('node:path');
 
 (async () => {
   const root = path.resolve(__dirname, '..');
-  const userData = path.join(root, '.runtime-test', 'canvas-standalone-' + Date.now());
+  const userData = path.join(root, '.runtime-test', 'kanban-standalone-' + Date.now());
   await fs.mkdir(userData, { recursive: true });
   const env = { ...process.env, STUDIO_TEST_USER_DATA: userData };
   delete env.ELECTRON_RUN_AS_NODE;
@@ -16,7 +16,7 @@ const path = require('node:path');
     app = await electron.launch({
       ...(process.env.STUDIO_EXECUTABLE
         ? { executablePath: process.env.STUDIO_EXECUTABLE, args: [] }
-        : { args: [path.join(root, 'electron/canvas-main.cjs')] }),
+        : { args: [path.join(root, 'electron/kanban-main.cjs')] }),
       env,
       timeout: 60000
     });
@@ -28,8 +28,8 @@ const path = require('node:path');
     assert.equal(await page.evaluate(() => typeof grapesjs), 'undefined');
 
     const mod = process.platform === 'darwin' ? 'Meta' : 'Control';
-    const state = () => page.evaluate(() => window.docmap.state());
-    const idle = () => page.evaluate(() => window.docmap.idle());
+    const state = () => page.evaluate(() => window.kanban.state());
+    const idle = () => page.evaluate(() => window.kanban.idle());
     async function context(target, label) {
       await target.click({ button: 'right' });
       await page.getByRole('menuitem', { name: label, exact: true }).click();

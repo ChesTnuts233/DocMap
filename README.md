@@ -1,6 +1,6 @@
-# HTML Studio 1.5.1 · 点击选中与画布框选（Windows）
+# Kanban & HTML Studio 1.5.1
 
-dev 源码已增加 **Canvas / HUB / HTML Editor 双工具入口**：节点图与编辑器分别运行在独立 Electron 进程，打开页面、生成 HTML 快照、回写节点信息均经真实 HUB 调度。`npm start` 使用新入口，`npm run start:legacy` 保留集成版。模块职责、能力接口、数据目录与启动配置见 [HUB 拆分架构](docs/HUB-SPLIT.md)。当前工作区已配置本机隔离 HUB；其他机器需要先配置配套 HUB CLI。现有安装包及打包脚本仍为旧集成版，双工具安装包尚未制作。
+dev 源码已正式将独立思维导图/节点图工具命名为 **Kanban**，并提供 **Kanban / HUB / HTML Editor 双工具入口**与**独立 Kanban 安装包**：Kanban 与编辑器分别运行在独立 Electron 进程，打开页面、生成 HTML 快照、回写节点信息均经真实 HUB 调度；Kanban 也可作为独立桌面应用直接启动（`npm run start:kanban`）或打包安装（`npm run build:kanban:mac` / `npm run build:kanban:win`）。`npm start` 使用 HUB 双工具入口，`npm run start:legacy` 保留旧集成版。详见 [KANBAN.md](docs/KANBAN.md) 与 [HUB 拆分架构](docs/HUB-SPLIT.md)。
 
 dev 源码新增 [Cindy 右侧实时页面预览](docs/CINDY-LIVE-PREVIEW.md)：在 Editor 的“文件 → Cindy 实时预览”获取本机地址，在 Cindy 右侧浏览器查看；修改自动同步，暂停后可用 Cindy 原生评论和截图。此改动尚未包含在原 1.5.1 安装包中。
 

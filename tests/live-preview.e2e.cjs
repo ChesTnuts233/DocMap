@@ -15,7 +15,7 @@ const assert = require('node:assert/strict'), path = require('node:path'), fs = 
     const previewEvent = app.waitForEvent('window');
     await app.evaluate(async ({ BrowserWindow }, url) => { const win = new BrowserWindow({ width: 1000, height: 760, show: false, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false } }); await win.loadURL(url); win.showInactive(); }, url);
     const preview = await previewEvent; preview.setDefaultTimeout(20000);
-    await preview.locator('docmap-preview-controls').waitFor();
+    await preview.locator('studio-preview-controls').waitFor();
     assert.equal(await preview.evaluate(() => typeof window.studio), 'undefined');
     const original = await preview.locator('#demo-message').textContent(); await preview.locator('[data-action=start]').click(); assert.equal(await preview.locator('#demo-message').textContent(), original);
     const canvas = page.frameLocator('.gjs-frame');

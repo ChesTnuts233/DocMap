@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; font-src 'self' data:; connect-src 'none'; frame-src 'self' about: blob:; object-src 'none'; base-uri 'none'">
-  <title>DocMap · 思维导图</title>
+  <title>Kanban</title>
   <link rel="stylesheet" href="mindmap.css">
 </head>
-<body data-tool="canvas">
+<body data-tool="kanban">
   <header id="titlebar">
     <nav aria-label="主菜单">
       <button data-menu="file" aria-haspopup="menu" aria-expanded="false">文件</button>
@@ -15,7 +15,7 @@
       <button data-menu="properties" aria-haspopup="menu" aria-expanded="false">属性</button>
       <button data-menu="view" aria-haspopup="menu" aria-expanded="false">视图</button>
     </nav>
-    <div class="window-title">DocMap <span>思维导图</span></div>
+    <div class="window-title">Kanban</div>
     <div class="window-controls">
       <button data-window="minimize" aria-label="最小化"><svg viewBox="0 0 12 12"><path d="M1 6h10"/></svg></button>
       <button data-window="maximize" aria-label="最大化"><svg viewBox="0 0 12 12"><path d="M2 2h8v8H2z"/></svg></button>
@@ -39,6 +39,6 @@
   </dialog>
   <script src="mindmap-model.js"></script>
   <script src="selection.js"></script>
-  <script src="canvas-app.js"></script>
+  <script src="kanban-app.js"></script>
 </body>
 </html>

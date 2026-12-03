@@ -6,28 +6,28 @@ const {pathToFileURL} = require('node:url');
 const {PageLibrary} = require('./library.cjs');
 const {atomicWrite,validateProject,readProject} = require('./storage.cjs');
 const {buildLinkedHtml} = require('./interaction.cjs');
-const {canvasMenuTemplate} = require('./menu.cjs');
-if (process.env.STUDIO_TOOL_ROLE === 'canvas' && !process.connected) throw new Error('请通过 HUB 打开节点图');
-const hubMode = Boolean(process.connected && process.env.STUDIO_TOOL_ROLE === 'canvas');
+const {kanbanMenuTemplate} = require('./menu.cjs');
+if (process.env.STUDIO_TOOL_ROLE === 'kanban' && !process.connected) throw new Error('请通过 HUB 打开 Kanban');
+const hubMode = Boolean(process.connected && process.env.STUDIO_TOOL_ROLE === 'kanban');
 const channel = hubMode ? require('./tool-channel.cjs').createChannel(process) : null;
 const debugMode = !app.isPackaged && process.env.STUDIO_DEBUG === '1';
 if (hubMode) app.setPath('userData',path.resolve(process.env.STUDIO_TOOL_DATA));
 else if (process.env.STUDIO_TEST_USER_DATA) app.setPath('userData',path.resolve(process.env.STUDIO_TEST_USER_DATA));
 else if (debugMode && process.env.STUDIO_DEBUG_USER_DATA) app.setPath('userData',path.resolve(process.env.STUDIO_DEBUG_USER_DATA));
-const indexPath=path.join(__dirname,'../renderer/canvas.html');
+const indexPath=path.join(__dirname,'../renderer/kanban.html');
 let library, mindmap, mainWindow, previewSessionReady=false, quitting=false, desktopReady=false;
 const previews=new Set();
 const allowedMethods = new Set(['list','links','find','register','rename','move','remove','connect','disconnect']);
 function trusted(event) { return event.sender === mainWindow?.webContents && event.senderFrame?.url === pathToFileURL(indexPath).href; }
 function handle(name,fn) { ipcMain.handle(name,async(event,...args)=>{if(!trusted(event))return {ok:false,error:'无权执行此操作'};try{return {ok:true,data:await fn(...args)};}catch(error){return {ok:false,error:error.message};}}); }
-function refresh() { mainWindow?.webContents.send('canvas:changed'); }
+function refresh() { mainWindow?.webContents.send('kanban:changed'); }
 async function renderItems(items) {
   if (!hubMode || !process.connected) throw new Error('当前为独立思维导图模式，连接 HUB 后才可生成 HTML 页面快照。');
   const file=path.join(process.env.STUDIO_EXCHANGE,crypto.randomUUID()+'.job.json');
   const resultPath=file+'.result.json';
   await atomicWrite(file,JSON.stringify({items}));
   try {
-    const result=await channel.call('invoke',{capability:'dev.docmap.editor.render',input:{jobPath:file}});
+    const result=await channel.call('invoke',{capability:'dev.kanban.editor.render',input:{jobPath:file}});
     if(result.resultPath!==resultPath)throw new Error('页面快照返回了意外路径');
     return JSON.parse(await fs.readFile(resultPath,'utf8')).items;
   } finally { await fs.unlink(file).catch(()=>{}); await fs.unlink(resultPath).catch(()=>{}); }
@@ -43,27 +43,27 @@ if (hubMode) {
     if(!['list','links','find'].includes(input.method))refresh();
     return result;
   });
-  channel.handle('open',async()=>{if(!mainWindow)await createCanvasWindow();if(mainWindow.isMinimized())mainWindow.restore();mainWindow.show();mainWindow.focus();return {status:'ready'};});
-  channel.handle('saved',async data=>{const node=await library.find(data.nodeId);if(library.pathKey(node.path)===library.pathKey(data.path)){refresh();mainWindow?.webContents.send('canvas:saved',{nodeId:node.id,name:data.name});}return true;});
-  process.on('disconnect',()=>mainWindow?.webContents.send('canvas:offline'));
+  channel.handle('open',async()=>{if(!mainWindow)await createKanbanWindow();if(mainWindow.isMinimized())mainWindow.restore();mainWindow.show();mainWindow.focus();return {status:'ready'};});
+  channel.handle('saved',async data=>{const node=await library.find(data.nodeId);if(library.pathKey(node.path)===library.pathKey(data.path)){refresh();mainWindow?.webContents.send('kanban:saved',{nodeId:node.id,name:data.name});}return true;});
+  process.on('disconnect',()=>mainWindow?.webContents.send('kanban:offline'));
 }
-function installCanvasHandlers() {
+function installKanbanHandlers() {
   handle('mindmap:load', () => mindmap.load());
   handle('mindmap:save', input => mindmap.save(input));
   handle('mindmap:export', async input => {
     const saved = await mindmap.save(input);
-    const result = await dialog.showSaveDialog(mainWindow, {title:'保存思维导图副本', defaultPath:'我的思维导图.docmap', filters:[{name:'DocMap 思维导图',extensions:['docmap']}]});
+    const result = await dialog.showSaveDialog(mainWindow, {title:'保存思维导图副本', defaultPath:'我的思维导图.kanban', filters:[{name:'Kanban 思维导图',extensions:['kanban']}]});
     if (!result.canceled && result.filePath) await atomicWrite(result.filePath, JSON.stringify(saved,null,2), true);
     return {document:saved,exported:!result.canceled && Boolean(result.filePath)};
   });
   handle('mindmap:import', async () => {
-    const result = await dialog.showOpenDialog(mainWindow, {title:'打开思维导图',properties:['openFile'],filters:[{name:'DocMap 思维导图',extensions:['docmap']}]});
+    const result = await dialog.showOpenDialog(mainWindow, {title:'打开思维导图',properties:['openFile'],filters:[{name:'Kanban 思维导图',extensions:['kanban','docmap']}]});
     if (result.canceled) return null;
     const file = result.filePaths[0];
     if ((await fs.stat(file)).size > 8 * 1024 * 1024) throw new Error('思维导图文件超过 8 MB。');
     return require('../renderer/mindmap-model.js').validate(JSON.parse(await fs.readFile(file,'utf8')));
   });
-  handle('canvas:window', async action => {
+  handle('kanban:window', async action => {
     if (action === 'minimize') mainWindow.minimize();
     else if (action === 'maximize') {
       if (process.platform === 'darwin' && mainWindow.isFullScreen()) mainWindow.setFullScreen(false);
@@ -73,25 +73,25 @@ function installCanvasHandlers() {
     else if (action !== 'state') throw new Error('无效的窗口操作');
     return {maximized:Boolean(mainWindow?.isMaximized() || mainWindow?.isFullScreen()), version:app.getVersion()};
   });
-  handle('canvas:ready',()=>hubMode ? channel.call('ready',{}) : {standalone:true});
-  handle('canvas:render',renderItems);
-  handle('canvas:snapshot',async id=>{const node=await library.find(id);return (await renderItems([{id,project:(await readProject(node.path)).project}]))[0].page;});
-  handle('canvas:open-editor',async input=>{
+  handle('kanban:ready',()=>hubMode ? channel.call('ready',{}) : {standalone:true});
+  handle('kanban:render',renderItems);
+  handle('kanban:snapshot',async id=>{const node=await library.find(id);return (await renderItems([{id,project:(await readProject(node.path)).project}]))[0].page;});
+  handle('kanban:open-editor',async input=>{
     if(!hubMode||!process.connected)throw new Error('当前为独立思维导图模式，连接 HUB 后即可打开 HTML 编辑器。');
     if(input.action==='open')await library.find(input.nodeId);
-    const result=await channel.call('invoke',{capability:'dev.docmap.editor.open',input});refresh();return result;
+    const result=await channel.call('invoke',{capability:'dev.kanban.editor.open',input});refresh();return result;
   });
-  // 下列归档与目录接口由 Canvas 独占；它只保存页面数据，不解释 GrapesJS 模型。
+  // 下列归档与目录接口由 Kanban 独占；它只保存页面数据，不解释 GrapesJS 模型。
 }
-async function createCanvasWindow() {
+async function createKanbanWindow() {
   let closing = false;
-  mainWindow=new BrowserWindow({title:'DocMap · 思维导图',width:1320,height:900,minWidth:540,minHeight:360,frame:false,backgroundColor:'#f8f9fc',show:false,icon:path.join(__dirname,process.platform==='win32'?'../assets/icon.ico':'../assets/icon.png'),webPreferences:{preload:path.join(__dirname,'canvas-preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false}});
+  mainWindow=new BrowserWindow({title:'Kanban',width:1320,height:900,minWidth:540,minHeight:360,frame:false,backgroundColor:'#f8f9fc',show:false,icon:path.join(__dirname,process.platform==='win32'?'../assets/icon.ico':'../assets/icon.png'),webPreferences:{preload:path.join(__dirname,'kanban-preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false}});
   mainWindow.on('close', event => {
     if (closing) return;
     event.preventDefault();
     mindmap.queue.then(() => {closing = true; mainWindow?.close(); if (quitting) app.quit();}).catch(error => {quitting = false; dialog.showErrorBox('思维导图尚未保存', error.message);});
   });
-  for (const event of ['maximize','unmaximize','enter-full-screen','leave-full-screen']) mainWindow.on(event, () => mainWindow?.webContents.send('canvas:window-state',{maximized:Boolean(mainWindow?.isMaximized() || mainWindow?.isFullScreen())}));
+  for (const event of ['maximize','unmaximize','enter-full-screen','leave-full-screen']) mainWindow.on(event, () => mainWindow?.webContents.send('kanban:window-state',{maximized:Boolean(mainWindow?.isMaximized() || mainWindow?.isFullScreen())}));
   mainWindow.webContents.setWindowOpenHandler(()=>({action:'deny'}));
   mainWindow.webContents.on('will-navigate',event=>event.preventDefault());
   mainWindow.on('closed',()=>{for(const win of previews)win.close();mainWindow=null;});
@@ -104,7 +104,7 @@ else {
   mindmap = new (require('./mindmap-store.cjs').MindmapStore)(app.getPath('userData'), library);
   const activate = () => {
     if (quitting || !desktopReady) return;
-    if (!mainWindow) createCanvasWindow().catch(error => dialog.showErrorBox('节点图启动失败', error.message));
+    if (!mainWindow) createKanbanWindow().catch(error => dialog.showErrorBox('Kanban 启动失败', error.message));
     else { if (mainWindow.isMinimized()) mainWindow.restore(); mainWindow.show(); mainWindow.focus(); }
   };
   if (!hubMode) {
@@ -113,14 +113,14 @@ else {
     app.on('before-quit', () => { quitting = true; });
   }
   app.whenReady().then(async()=>{
-    installCanvasHandlers(); installLibraryHandlers();
-    const template = canvasMenuTemplate(process.platform, action => {
-      if (mainWindow && BrowserWindow.getFocusedWindow() === mainWindow) mainWindow.webContents.send('canvas:menu', action);
+    installKanbanHandlers(); installLibraryHandlers();
+    const template = kanbanMenuTemplate(process.platform, action => {
+      if (mainWindow && BrowserWindow.getFocusedWindow() === mainWindow) mainWindow.webContents.send('kanban:menu', action);
     });
     Menu.setApplicationMenu(template ? Menu.buildFromTemplate(template) : null);
-    await createCanvasWindow();
+    await createKanbanWindow();
     desktopReady = true;
-  }).catch(error=>{dialog.showErrorBox('节点图启动失败',error.message);app.exit(1);});
+  }).catch(error=>{dialog.showErrorBox('Kanban 启动失败',error.message);app.exit(1);});
 }
 app.on('window-all-closed',()=>{if(hubMode||process.platform!=='darwin'||quitting)app.quit();});
 

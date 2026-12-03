@@ -194,9 +194,9 @@
     else if(e.key==='Enter'&&one()){e.preventDefault();one().pageId?openHtml(one().id):rename(one().id);}
   });
   document.addEventListener('keyup',e=>{if(e.code==='Space')space=false;});
-  window.studio.onCanvasChanged(requestRefresh);
-  window.studio.onCanvasOffline(()=>toast('HUB 已断开；思维导图仍可编辑，HTML 编辑器需重新连接。',true));
-  window.studio.onCanvasMenu?.(action=>{
+  window.studio.onKanbanChanged(requestRefresh);
+  window.studio.onKanbanOffline(()=>toast('HUB 已断开；思维导图仍可编辑，HTML 编辑器需重新连接。',true));
+  window.studio.onKanbanMenu?.(action=>{
     const field=document.activeElement?.closest?.('input,textarea');
     if(field){
       if(action==='select-all')field.select();
@@ -209,6 +209,6 @@
     else if(action==='redo')undo(true);
     else if(action==='select-all'){selected=new Set(M.visible(data).map(n=>n.id));selection();}
   });
-  window.docmap={state:()=>M.clone(data),idle:()=>queue,fit};
-  run(async()=>{await sync();fit();document.body.dataset.ready='true';await call(window.studio.canvasReady());});
+  window.kanban={state:()=>M.clone(data),idle:()=>queue,fit};
+  run(async()=>{await sync();fit();document.body.dataset.ready='true';await call(window.studio.kanbanReady());});
 })();

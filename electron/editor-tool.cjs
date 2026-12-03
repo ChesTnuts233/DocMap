@@ -24,7 +24,7 @@ function installEditorTool({ channel, handle, getWindow }) {
   });
   handle('tool:ready', () => channel.call('ready', {}));
   handle('tool:cancelled', () => checkCancelled());
-  handle('tool:canvas', () => channel.call('invoke', { capability: 'dev.docmap.canvas.open', input: {} }));
+  handle('tool:kanban', () => channel.call('invoke', { capability: 'dev.kanban.app.open', input: {} }));
   channel.handle('open', async ({ input, invocationId }) => {
     if (activeInvocation) throw new Error('已有页面打开操作进行中');
     activeInvocation = invocationId;
