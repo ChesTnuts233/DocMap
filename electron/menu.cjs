@@ -11,4 +11,13 @@ function menuTemplate(platform, dispatch) {
     { label: '帮助', submenu: [command('help-open', '使用帮助')] }
   ];
 }
-module.exports = { menuTemplate };
+function canvasMenuTemplate(platform, dispatch) {
+  if (platform !== 'darwin') return null;
+  const command = (id, label, accelerator) => ({ id, label, accelerator, click: () => dispatch(id) });
+  return [
+    { label: 'DocMap', submenu: [{ role: 'about', label: '关于 DocMap' }, { type: 'separator' }, { role: 'services', label: '服务' }, { type: 'separator' }, { role: 'hide', label: '隐藏 DocMap' }, { role: 'hideOthers', label: '隐藏其他应用' }, { role: 'unhide', label: '显示全部' }, { type: 'separator' }, { role: 'quit', label: '退出 DocMap' }] },
+    { label: '编辑', submenu: [command('undo', '撤销', 'Command+Z'), command('redo', '重做', 'Command+Shift+Z'), { type: 'separator' }, { role: 'cut', label: '剪切' }, { role: 'copy', label: '拷贝' }, { role: 'paste', label: '粘贴' }, command('select-all', '全选', 'Command+A')] },
+    { role: 'windowMenu', label: '窗口' }
+  ];
+}
+module.exports = { menuTemplate, canvasMenuTemplate };
