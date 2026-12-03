@@ -1,5 +1,11 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('studio', {
+  toolReady: () => ipcRenderer.invoke('tool:ready'),
+  toolCancelled: () => ipcRenderer.invoke('tool:cancelled'),
+  toolCanvas: () => ipcRenderer.invoke('tool:canvas'),
+  toolReply: message => ipcRenderer.invoke('tool:reply',message),
+  onToolRequest: callback => ipcRenderer.on('tool:request', (_event, message) => callback(message)),
+  onToolWarning: callback => { ipcRenderer.on('tool:warning', (_event, message) => callback(message)); ipcRenderer.on('tool:disconnected', () => callback('HUB 已断开。当前编辑仍保留；保存后可稍后重新连接。')); },
   livePreviewStart: payload => ipcRenderer.invoke('live-preview:start', payload),
   livePreviewUpdate: payload => ipcRenderer.invoke('live-preview:update', payload),
   livePreviewStop: () => ipcRenderer.invoke('live-preview:stop'),

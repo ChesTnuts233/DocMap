@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "required": [
+    "jobPath"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "jobPath": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

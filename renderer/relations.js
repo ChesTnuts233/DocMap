@@ -7,11 +7,9 @@
   async function run(fn){if(working)return;working=true;try{return await fn();}catch(error){window.studioHome.message(error.message,true);}finally{working=false;}}
   function option(value,text){const el=document.createElement('option');el.value=value;el.textContent=text;return el;}
   async function pageData(id){
+    if (document.body.dataset.tool === 'canvas') return call(window.studio.pageSnapshot(id));
     const project=await call(window.studio.libraryProject(id));
-    // 使用与编辑器相同的序列化，避免自行猜测 GrapesJS 工程结构。
-    const headless=grapesjs.init({headless:true,storageManager:false,telemetry:false,allowScripts:false,cssIcons:''});
-    try{headless.loadProjectData(project.data);return {id,name:project.name,html:headless.getHtml(),css:(project.uiDesign?(project.uiBaseCss??STUDIO_VIEW_BASE_CSS)+'\n':'')+headless.getCss()+(project.uiDesign?'\n'+STUDIO_DESIGN_PREVIEW_CSS:''),js:project.js,bodyAttributes:headless.getWrapper().getAttributes()};}
-    finally{headless.destroy();}
+    return StudioSerialize.page(project,id);
   }
   function elements(page){
     const doc=new DOMParser().parseFromString(page.html,'text/html');
@@ -45,7 +43,7 @@
       const elementId=$('relation-element').value;
       if(!elements(await pageData(sourceId)).some(el=>el.id===elementId))throw new Error('触发元素已变化或 ID 重复，请重新选择。');
       await call(window.studio.libraryConnect({id:context.id,sourceId,elementId,targetId:$('relation-target').value,label:$('relation-label').value.trim()}));
-      dialog.close();await window.studioHome.refresh();window.studioHome.message('点击连接已保存，可在首页预览关联页面。');
+      dialog.close();await window.studioHome?.refresh();window.studioHome?.message('点击连接已保存，可在首页预览关联页面。');
       context.onSaved?.();
     }catch(error){$('relation-error').textContent=error.message;}
     finally{$('relation-save').disabled=false;$('relation-cancel').disabled=false;}
@@ -68,6 +66,7 @@
     }
     if(incoming.length){const label=document.createElement('small');label.textContent='进入此页：'+incoming.map(l=>(nodes.find(n=>n.id===l.sourceId)?.name||'未知')+' / '+l.label).join('；');list.append(label);}
   }
+  if (document.body.dataset.tool === 'editor') { window.studioRelations={openEditor:open}; return; }
   $('relation-add').onclick=()=>run(()=>open({sourceId:window.studioHome.state().selected}));
   $('relation-mode').onclick=()=>{active=!active;$('relation-mode').setAttribute('aria-pressed',String(active));$('relation-hint').textContent=active?'箭头表示点击跳转；显示所选页面的所有出口。点击连线编辑。':'目录连线表示父子分组；切换后查看点击跳转。';window.studioHome.focus(window.studioHome.state().selected||window.studioHome.state().nodes[0]?.id||null);};
   $('relation-focus').onchange=()=>window.studioHome.focus($('relation-focus').value||null);

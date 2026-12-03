@@ -12,13 +12,17 @@ const vm = require('node:vm');
 const { menuTemplate } = require('./menu.cjs');
 const { PageLibrary } = require('./library.cjs');
 const livePreview = new (require('./live-preview.cjs').LivePreview)();
+const editorTool = process.env.STUDIO_TOOL_ROLE === 'editor';
+const hubChannel = editorTool ? require('./tool-channel.cjs').createChannel(process) : null;
+let toolBridge;
+if (editorTool) app.setPath('userData', path.resolve(process.env.STUDIO_TOOL_DATA));
 const debugMode = !app.isPackaged && process.env.STUDIO_DEBUG === '1';
 if (process.env.STUDIO_TEST_USER_DATA) app.setPath('userData', path.resolve(process.env.STUDIO_TEST_USER_DATA));
 else if (debugMode && process.env.STUDIO_DEBUG_USER_DATA) app.setPath('userData', path.resolve(process.env.STUDIO_DEBUG_USER_DATA));
 let mainWindow, store, library, activeRequest, closePending = false, forceClose = false, quitting = false, desktopReady = false;
 let documentState = { id: crypto.randomUUID(), path: null, stamp: null, revision: 0 };
 let config = { demo: true, endpoint: 'https://api.openai.com/v1/chat/completions', model: '', apiKey: '', rememberKey: false, timeoutSeconds: 120, maxTokens: 0 };
-const indexPath = path.join(__dirname, '../renderer/index.html');
+const indexPath = path.join(__dirname, editorTool ? '../renderer/editor.html' : '../renderer/index.html');
 const previews = new Set();
 let previewSessionReady = false;
 function publicConfig() { const { apiKey, ...safe } = config; return { ...safe, hasKey: Boolean(apiKey), canEncrypt: safeStorage.isEncryptionAvailable() }; }
@@ -40,16 +44,21 @@ async function saveProject(payload) {
   await atomicWrite(file, JSON.stringify(project, null, 2), true);
   documentState.path = file; documentState.stamp = await fingerprint(file);
   await store.recent(file, project.name);
-  await library.register(file, project.name);
+  let registered, syncWarning;
+  try { registered = await library.register(file, project.name); }
+  catch (error) { if (!editorTool) throw error; syncWarning = '页面已保存到磁盘，HUB 目录同步失败：' + error.message; }
+  if (editorTool && registered) hubChannel.call('publish', {nodeId:registered.id,path:file,name:project.name,stamp:documentState.stamp}).catch(() => {});
   if (payload.revision === documentState.revision) await store.write('recovery', null);
-  const result = { path: file, document: { ...documentState }, recent: await store.read('recent', []) };
+  const result = { path: file, document: { ...documentState }, recent: await store.read('recent', []), ...(syncWarning?{syncWarning}:{}) };
   mainWindow.webContents.send('document:saved', { ...result, project });
   return result;
 }
 async function canLeave(payload) {
   ensureDocument(payload.docId);
+  if (editorTool) await toolBridge.checkCancelled(payload.toolInvocationId);
   if (!payload.dirty) return true;
   const { response } = await dialog.showMessageBox(mainWindow, { type: 'question', title: '保存当前修改？', message: '当前工程有尚未保存的修改。', detail: '自动草稿用于异常恢复；选择“不保存”将放弃当前未保存修改。', buttons: ['保存', '不保存', '取消'], defaultId: 0, cancelId: 2, noLink: true });
+  if (editorTool) await toolBridge.checkCancelled(payload.toolInvocationId);
   if (response === 2) return false;
   if (response === 0) return Boolean(await saveProject(payload));
   return true;
@@ -63,6 +72,7 @@ async function loadConfig() {
   } catch { config.apiKey = ''; config.rememberKey = false; }
 }
 function installHandlers() {
+  if (editorTool) toolBridge = require('./editor-tool.cjs').installEditorTool({channel:hubChannel,handle,getWindow:()=>mainWindow});
   handle('live-preview:start', async payload => { ensureDocument(payload.docId); return livePreview.start(payload.page); });
   handle('live-preview:update', payload => { ensureDocument(payload.docId); return livePreview.server ? livePreview.update(payload.page) : null; });
   handle('live-preview:stop', async () => { await livePreview.stop(); return true; });
@@ -141,13 +151,17 @@ function installHandlers() {
     if(!await canLeave(payload))return null;
     const result=await library.create(payload.newProject,payload.parentId);
     await store.write('recovery',null);await store.recent(result.node.path,result.project.name);
-    return {project:result.project,document:nextDocument(result.node.path,result.stamp),recent:await store.read('recent',[])};
+    const recent=await store.read('recent',[]);
+    if (editorTool) await toolBridge.checkCancelled(payload.toolInvocationId);
+    return {project:result.project,document:nextDocument(result.node.path,result.stamp),recent};
   });
   handle('library:open', async payload => {
     if(!await canLeave(payload))return null;const node=await library.find(payload.nodeId);
     let result;try { result=await readProject(node.path); }catch(error){if(error.code==='ENOENT')throw new Error('页面文件已移动或删除。请用“打开工程”重新添加，或移除此节点。');throw error;}
     await store.recent(node.path,result.project.name);await store.write('recovery',null);
-    return {project:result.project,document:nextDocument(node.path,result.stamp),recent:await store.read('recent',[])};
+    const recent=await store.read('recent',[]);
+    if (editorTool) await toolBridge.checkCancelled(payload.toolInvocationId);
+    return {project:result.project,document:nextDocument(node.path,result.stamp),recent};
   });
   handle('library:import', async payload => {
     if(!await canLeave(payload))return null;const result=await dialog.showOpenDialog(mainWindow,{title:'导入 HTML 到页面目录',properties:['openFile'],filters:[{name:'HTML 页面',extensions:['html','htm']}]});
@@ -194,7 +208,9 @@ function installHandlers() {
     const { project, stamp } = await readProject(file);
     await library.register(file,project.name);
     await store.recent(file, project.name); await store.write('recovery', null);
-    return { project, document: nextDocument(file, stamp), recent: await store.read('recent', []) };
+    const recent=await store.read('recent',[]);
+    if (editorTool) await toolBridge.checkCancelled(payload.toolInvocationId);
+    return { project, document: nextDocument(file, stamp), recent };
   });
   handle('project:autosave', async payload => {
     if (payload.docId !== documentState.id || payload.revision < documentState.revision) return null;
@@ -258,7 +274,7 @@ async function openPreview(html,name) {
 }
 async function createMainWindow() {
     forceClose = false; closePending = false; nextDocument();
-    mainWindow = new BrowserWindow({ title: 'HTML Studio', width: 1480, height: 960, minWidth: 1000, minHeight: 720, show: !process.env.STUDIO_TEST_USER_DATA, backgroundColor: '#f3f4f1', icon: path.join(__dirname, process.platform === 'win32' ? '../assets/icon.ico' : '../assets/icon.png'), webPreferences: { preload: path.join(__dirname, 'preload.cjs'), nodeIntegration: false, contextIsolation: true, sandbox: true } });
+    mainWindow = new BrowserWindow({ title: 'HTML Studio', width: 1480, height: 960, minWidth: 1000, minHeight: 720, show: !editorTool && !process.env.STUDIO_TEST_USER_DATA, backgroundColor: '#f3f4f1', icon: path.join(__dirname, process.platform === 'win32' ? '../assets/icon.ico' : '../assets/icon.png'), webPreferences: { preload: path.join(__dirname, 'preload.cjs'), nodeIntegration: false, contextIsolation: true, sandbox: true } });
     mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     mainWindow.webContents.on('will-navigate', event => event.preventDefault());
     mainWindow.on('close', event => { if (!forceClose) { event.preventDefault(); if (!closePending) { closePending = true; mainWindow.webContents.send('close:requested'); } } });
@@ -285,8 +301,9 @@ else {
     if (mainWindow && !forceClose) { event.preventDefault(); quitting = true; mainWindow.close(); }
   });
   app.whenReady().then(async () => {
-    store = new Store(app.getPath('userData')); library = new PageLibrary(app.getPath('userData'));
-    await library.migrateRecent(await store.read('recent',[])); await loadConfig(); installHandlers();
+    store = new Store(app.getPath('userData')); library = editorTool ? require('./hub-editor-library.cjs').editorLibrary(hubChannel, app.getPath('userData')) : new PageLibrary(app.getPath('userData'));
+    if (!editorTool) await library.migrateRecent(await store.read('recent',[]));
+    await loadConfig(); installHandlers();
     const template = menuTemplate(process.platform, action => {
       // 预览获得焦点时，不让菜单意外修改后台工程。
       if (mainWindow && BrowserWindow.getFocusedWindow() === mainWindow) mainWindow.webContents.send('menu:action', action);

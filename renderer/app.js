@@ -22,7 +22,8 @@
   let pendingResult = null;
   let fileBusy = false;
   let changedFields = new Set();
-  let homeActive = true;
+  const toolMode = document.body.dataset.tool === 'editor';
+  let homeActive = !toolMode;
   let pickingGesture;
   let livePreviewEnabled = false, livePreviewTimer;
   const connectButton=$('#connect-page');
@@ -275,13 +276,13 @@
       if (result) {
         documentState = result.document; savedSnapshot = captured; refreshRecent(result.recent); updateFileState();
         $('#autosave-state').textContent = dirty() ? '有新的未保存修改' : '工程已保存';
-        status('编辑工程已保存：' + result.path);
+        status(result.syncWarning || '编辑工程已保存：' + result.path, Boolean(result.syncWarning));
         if (dirty()) autoTimer = setTimeout(autosave, 200);
       }
     } catch (error) { status(error.message, true); } finally { fileBusy = false; if (sessionReady && dirty()) { clearTimeout(autoTimer); autoTimer = setTimeout(autosave, 200); } }
   }
   function loadDocument(result, isDirty = false) {
-    homeActive = false; window.studioHome.hide();
+    homeActive = false; if (toolMode) document.body.dataset.view = 'editor'; else window.studioHome.hide();
     clearTimeout(autoTimer); clearTimeout(historyTimer); discardPending();
     documentState = result.document; revision = 0; sessionReady = false; suspended = true;
     uiDesign = result.project?.uiDesign || null;
@@ -321,6 +322,7 @@
     if(page){await createHomePage(page.name,null,page);showReport('HTML 导入报告',['页面已加入首页，支持的资源已内嵌。',...page.warnings]);}
   }
   async function goHome() {
+    if(toolMode) { try { await call(window.studio.toolCanvas()); } catch(error) { status(error.message,true); } return; }
     if(fileBusy||homeActive)return;fileBusy=true;clearTimeout(autoTimer);
     try {
       const result=await call(window.studio.libraryHome({...filePayload(),preserveRecovery:!sessionReady}));
@@ -680,14 +682,52 @@
       refreshRecent(session.recent); $('.version').textContent = session.version; updateFileState();
       if (session.recovery) { $('#recovery-info').textContent = (session.recovery.project?.name || '未命名页面') + ' · ' + new Date(session.recovery.time).toLocaleString(); $('#recovery-dialog').showModal(); }
       else sessionReady = true;
-      await window.studioHome.init({
+      if (!toolMode) await window.studioHome.init({
         design:()=>{ $('#design-error').textContent = ''; $('#design-dialog').showModal(); },
         create:createHomePage,open:openHomePage,openProject:()=>openFile(),importHtml:importHomePage,settings:()=>$('#settings-open').click(),
         demo:async()=>{if(fileBusy)return;fileBusy=true;try{const result=await call(window.studio.newProject(filePayload()));if(result){loadDocument({...result,page:{...STUDIO_SAMPLE,name:'示例页面'}});status('正在体验示例，保存工程后会加入首页。');}}finally{fileBusy=false;}}
       });
       if(homeActive)document.title='我的页面 — HTML Studio';
       document.body.dataset.ready = 'true';
+      if (toolMode) { $('#back-home').textContent = '打开节点图'; await call(window.studio.toolReady()); }
     } catch (error) { status(error.message, true); }
   });
+  if (toolMode) {
+    window.studio.onToolWarning(message => status(message, true));
+    window.studio.onToolRequest(async request => {
+      let acquired = false;
+      try {
+        if (request.method === 'render') {
+          const items = request.input.items.map(item => { const project = item.project || StudioSerialize.project(item.page); return {id:item.id,project,page:StudioSerialize.page(project,item.id)}; });
+          await window.studio.toolReply({id:request.id,value:{items}}); return;
+        }
+        if (fileBusy || busy || document.querySelector('dialog[open]')) throw new Error('编辑器正在操作中，请完成当前操作后重新打开');
+        fileBusy = true; acquired = true;
+        const input=request.input;
+        const payload=()=>({...filePayload(),toolInvocationId:request.invocationId});
+        await call(window.studio.toolCancelled());
+        let result;
+        if (input.action === 'open') {
+          const nodes=await call(window.studio.libraryList()), node=nodes.find(node=>node.id===input.nodeId);
+          if (!node) throw new Error('页面节点不存在');
+          if (documentState.path===node.path) result={alreadyOpen:true};
+          else result=await call(window.studio.libraryOpen({...payload(),nodeId:input.nodeId}));
+        } else if (input.action === 'file') result=await call(window.studio.openProject(payload()));
+        else if (input.action === 'settings') { $('#settings-open').click(); result={alreadyOpen:true}; }
+        else {
+          let page;
+          if (input.action === 'import') page=await call(window.studio.libraryImport(payload()));
+          else if(input.action==='design') page=await call(window.studio.designSource(input.screenId||'workspace'));
+          else page={...(input.action==='demo'?STUDIO_SAMPLE:STUDIO_TEMPLATES.blank),name:input.name||(input.action==='demo'?'示例页面':'新页面')};
+          if (page) result=await call(window.studio.libraryCreate({...payload(),newProject:projectFromPage(page),parentId:input.parentId||null}));
+        }
+        if (result && !result.alreadyOpen) loadDocument(result);
+        // 等待模型载入及布局完成，启动进程本身不等于页面打开成功。
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        await window.studio.toolReply({id:request.id,value:{status:result?'ready':'cancelled',path:documentState.path,documentId:documentState.id}});
+      } catch(error) { await window.studio.toolReply({id:request.id,error:error.message}); status(error.message,true); }
+      finally { if(acquired) fileBusy=false; }
+    });
+  }
   call(window.studio.getConfig()).then(showConfig).catch(error => status(error.message, true));
 })();

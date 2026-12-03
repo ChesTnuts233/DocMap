@@ -1,0 +1,49 @@
+[tool]
+id = "dev.docmap.editor"
+name = "DocMap editor"
+version = "1.0.0"
+platforms = ["windows", "macos"]
+
+[runtime]
+kind = "node"
+entry = "provider.mjs"
+mode = "daemon"
+transport = "tcp"
+max_concurrency = 8
+
+[[provides]]
+name = "open"
+input = "schemas/open.input.json"
+output = "schemas/open.output.json"
+timeout_ms = 120000
+
+[[provides]]
+name = "keepalive"
+input = "schemas/keepalive.input.json"
+output = "schemas/keepalive.output.json"
+timeout_ms = 120000
+
+[[provides]]
+name = "render"
+input = "schemas/render.input.json"
+output = "schemas/render.output.json"
+timeout_ms = 120000
+
+[[requires]]
+capability = "dev.docmap.canvas.library"
+version = "^1"
+optional = true
+
+[[requires]]
+capability = "dev.docmap.canvas.open"
+version = "^1"
+optional = true
+
+[[requires]]
+capability = "dev.docmap.editor.keepalive"
+version = "^1"
+optional = true
+
+[events]
+publishes = ["dev.docmap.editor.saved"]
+subscribes = []

@@ -1,0 +1,71 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "action": {
+      "enum": [
+        "open",
+        "new",
+        "import",
+        "file",
+        "demo",
+        "settings",
+        "design"
+      ]
+    },
+    "nodeId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "parentId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "screenId": {
+      "enum": [
+        "workspace",
+        "home",
+        "settings"
+      ]
+    }
+  },
+  "required": [
+    "action"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "action": {
+            "const": "open"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "nodeId"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "action": {
+            "const": "design"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "screenId"
+        ]
+      }
+    }
+  ]
+}
